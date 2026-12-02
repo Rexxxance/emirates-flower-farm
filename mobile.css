@@ -1,0 +1,579 @@
+/* ==========================================================
+   MOBILE (phones, up to 760px wide)
+   Loaded on every page, after the page's own CSS.
+   The desktop design is a 1440px artboard scaled to the screen,
+   which makes everything tiny on a phone. Here the sections are
+   re-stacked into one column at normal phone sizes instead.
+   mobile.js adds the burger menu, the live text and the swipe strips.
+   Nothing in this file touches the desktop layout.
+   ========================================================== */
+
+/* Things mobile.js adds are hidden on desktop */
+.m-text, .m-bar, .m-menu, .m-strip, .m-strip-nav { display: none; }
+
+@media (max-width: 760px) {
+
+  /* ---------- Top bar: logo left, bag + burger right ---------- */
+  .nav-item { display: none !important; }        /* the desktop menu links */
+  .nav { height: 64px; background: linear-gradient(var(--cream) 55%, rgba(255, 255, 248, 0)); }
+  .intro .nav { background: none; }
+  .m-bar {
+    display: flex;
+    position: fixed;
+    z-index: 70;
+    top: 0;
+    right: 0;
+    height: 64px;
+    align-items: center;
+    gap: 6px;
+    padding-right: 14px;
+  }
+  .m-bag, .m-burger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;                                  /* big enough to tap */
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .m-bag img { width: 21px; filter: brightness(0); }
+  .m-bag .m-count {
+    position: absolute;
+    top: 5px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 99px;
+    background: var(--ink);
+    color: var(--cream);
+    font: 10px/16px "SF Pro", -apple-system, Arial, sans-serif;
+    text-align: center;
+  }
+  .m-bag .m-count:empty { display: none; }
+  /* Burger: two lines that turn into an X */
+  .m-burger span {
+    position: absolute;
+    left: 11px;
+    width: 22px;
+    height: 1.6px;
+    background: currentColor;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .m-burger span:first-child { transform: translateY(-4px); }
+  .m-burger span:last-child  { transform: translateY(4px); }
+  .m-open .m-burger span:first-child { transform: rotate(45deg); }
+  .m-open .m-burger span:last-child  { transform: rotate(-45deg); }
+
+  /* Logo: always small in the top left (except during the intro) */
+  html:not(.intro) .logo {
+    left: 18px !important;
+    top: 17px !important;
+    width: 112px !important;
+    transform: none !important;
+    color: var(--ink) !important;
+  }
+  .intro .logo {
+    width: 78vw !important;
+    left: 11vw !important;
+    top: calc(50svh - 11vw) !important;
+  }
+  .intro .m-bar { opacity: 0; }
+
+  /* Full screen menu */
+  .m-menu {
+    display: flex;
+    position: fixed;
+    z-index: 65;
+    inset: 0;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 28px;
+    background: var(--cream);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+  }
+  .m-open .m-menu { opacity: 1; visibility: visible; transition: opacity 0.4s ease; }
+  .m-menu a {
+    display: block;
+    padding: 6px 0;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: "Bethany", Georgia, serif;
+    font-size: 46px;
+    line-height: 1.15;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .m-open .m-menu a { opacity: 1; transform: none; }
+  .m-open .m-menu a:nth-child(2) { transition-delay: 0.05s; }
+  .m-open .m-menu a:nth-child(3) { transition-delay: 0.1s; }
+  .m-open .m-menu a:nth-child(4) { transition-delay: 0.15s; }
+  .m-open .m-menu a:nth-child(5) { transition-delay: 0.2s; }
+  .m-open .m-menu a:nth-child(6) { transition-delay: 0.25s; }
+  .m-menu .m-menu-small {
+    margin-top: 32px;
+    font: 15px/1.6 "SF Pro", -apple-system, Arial, sans-serif;
+    color: #9a988c;
+  }
+  .m-menu .m-menu-small a { display: inline; font: inherit; color: inherit; opacity: 1; transform: none; }
+  .m-open { overflow: hidden; }
+
+  /* ---------- Live text (replaces the SVG text lines on phones) ---------- */
+  .reveal .line { display: none !important; }
+  .reveal > .m-text,
+  .section-stage > .m-strip,
+  .section-stage > .m-strip-nav { position: relative; }
+  .m-text {
+    display: block;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .in-view .m-text, .m-text.m-in { opacity: 1; transform: none; }
+  h2.reveal .m-text, h1.reveal .m-text {
+    font-family: "Bethany", Georgia, serif;
+    font-weight: normal;
+    font-size: 36px;
+    line-height: 1.1;
+  }
+  p.reveal .m-text, div.reveal .m-text {
+    margin-top: 10px;
+    font-family: "SF Pro", -apple-system, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.013em;
+    transition-delay: 0.1s;
+  }
+
+  /* ---------- Sections stack in one column ---------- */
+  .section { height: auto !important; }
+  .section .btn { position: relative; left: auto !important; top: auto !important; }
+
+  /* ---------- Swipe strips (photos, flowers) made by mobile.js ---------- */
+  .m-strip {
+    display: flex;
+    gap: 14px;
+    margin: 26px -24px 0;
+    padding: 0 24px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 24px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+  .m-strip::-webkit-scrollbar { display: none; }
+  .m-strip > * { flex: none; scroll-snap-align: start; }
+  .m-strip-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .m-dots { display: flex; gap: 6px; }
+  .m-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(26, 26, 26, 0.2);
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .m-dots i.on { background: var(--ink); transform: scale(1.3); }
+  .m-arrows { display: flex; gap: 4px; }
+  .m-arrows button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .m-arrows img { width: 24px; filter: brightness(0); }
+  .m-arrows button:first-child img { transform: scaleX(-1); }
+
+
+  /* ======================= HOME ======================= */
+
+  /* Hero: headline + buttons near the top, big flower field underneath */
+  .hero { height: 100svh; }
+  .stage { transform: none; width: 100%; height: 100%; }
+  .headline {
+    left: 50%;
+    top: 19svh;
+    width: 80vw;
+    transform: translateX(-50%);
+  }
+  .btn-visit, .btn-bloom {
+    top: calc(19svh + 80vw * 0.176 + 16px);
+    height: 32px;
+    transform: translateX(-50%);
+  }
+  .btn-visit { left: 50%; width: 105px; }
+  .btn-bloom { left: 50%; width: 199px; top: calc(19svh + 80vw * 0.176 + 60px); }
+
+  /* Shared padding for the home sections */
+  .status .section-stage,
+  .blooming .section-stage,
+  .day .section-stage,
+  .shop .section-stage {
+    position: relative;
+    transform: none;
+    width: auto;
+    height: auto;
+    padding: 56px 24px;
+  }
+
+  /* Farm status (green band) */
+  .status .reveal { position: relative; text-align: center; color: var(--cream); }
+  .status .reveal .m-text {
+    font-family: "Bethany", Georgia, serif;
+    font-size: 30px;
+    line-height: 1.15;
+  }
+  .status .btn-light { display: block; width: 262px !important; height: 32px !important; margin: 26px auto 0; }
+
+  /* Blooming now: text, then a swipe strip of flower cards */
+  .blooming { overflow: visible; }
+  .bloom-left {
+    position: relative;
+    transform: none;
+    width: auto;
+    height: auto;
+  }
+  .bloom-left > * { position: relative; }
+  .bloom-left .btn { display: block; width: 162px !important; height: 40px !important; margin-top: 20px; }
+  .bloom-right { display: none; }
+  /* One grass patch in the middle; the flowers swipe along behind it */
+  .m-bloom { position: relative; margin-top: 14px; }
+  .m-bloom-track {
+    margin: 0 -24px;
+    padding: 0;
+    gap: 0;
+    scroll-padding: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%);
+            mask-image: linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%);
+  }
+  .m-bloom-slot { position: relative; width: 100%; height: 300px; }
+  .m-plant {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    height: 240px;
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    animation: m-sway 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes m-sway { from { transform: translateX(-50%) rotate(-1.6deg); } to { transform: translateX(-50%) rotate(1.6deg); } }
+  .m-bloom-grass {
+    position: absolute;
+    left: 50%;
+    top: 236px;
+    width: 78vw;
+    height: 66px;
+    transform: translateX(-50%);
+    pointer-events: none;                 /* swipes go through to the flowers */
+  }
+  .m-bloom-grass img {
+    position: absolute;
+    bottom: 0;
+    height: auto;
+    transform-origin: 50% 100%;
+    animation: grass-sway 4s ease-in-out infinite alternate;
+  }
+  .m-bloom-text { margin-top: 6px; transition: opacity 0.18s ease; }
+  .m-bloom-text.swap { opacity: 0; }
+  .m-bloom-name {
+    margin: 0;
+    font: 500 20px "SF Pro", -apple-system, Arial, sans-serif;
+    letter-spacing: -0.013em;
+  }
+  .m-bloom-name span { margin-left: 6px; font-weight: normal; font-size: 15px; color: #777; }
+  .m-bloom-dots { display: flex; gap: 8px; margin-top: 10px; }
+  .m-bloom-dots i { width: 13px; height: 13px; border-radius: 50%; }
+  .m-bloom-desc {
+    margin: 10px 0 0;
+    min-height: 3em;
+    font: 15px/1.45 "SF Pro", -apple-system, Arial, sans-serif;
+    letter-spacing: -0.013em;
+    color: #555;
+  }
+
+  /* A day at the farm: text, then a swipe strip of photos */
+  .day { overflow: visible; cursor: auto; touch-action: auto; }
+  .day-track { display: none; }
+  .day-text { position: relative; transform: none; inset: auto; }
+  .m-photo {
+    width: 78vw;
+    height: 100vw;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  /* Shop (home): text, then the 4 squares in a 2 x 2 grid */
+  .shop .section-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .shop-text {
+    position: relative;
+    grid-column: 1 / -1;
+    margin-bottom: 14px;
+    text-align: center;
+    transform: none;
+    inset: auto;
+  }
+  .shop-item {
+    position: relative;
+    left: auto !important;
+    top: auto;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+
+  /* ======================= FOOTER (every page) ======================= */
+  .footer { height: auto !important; margin-top: 0 !important; }
+  .footer .section-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 16px;
+    transform: none;
+    width: auto;
+    height: auto;
+    padding: 56px 24px 0;
+  }
+  .footer .section-stage > * { position: relative; }
+  .foot-col {
+    top: auto !important;
+    right: auto !important;
+    font-size: 16px;
+    text-align: left !important;
+  }
+  .foot-col h3 { font-size: 26px; }
+  .foot-r a { margin-left: 0; }
+  /* Order: Explore + Contact, Visit + Hours, then Directions (mobile.js sets the order) */
+  .foot-right { grid-column: 1 / -1; }
+  .foot-map { order: 6; grid-column: 1 / -1; left: auto; top: auto; width: 100%; height: 200px; }
+  .foot-copy { order: 7; grid-column: 1 / -1; right: auto; top: auto; font-size: 13px; }
+  .windmill {
+    order: 8;
+    grid-column: 1 / -1;
+    justify-self: center;
+    left: auto;
+    top: auto;
+    margin-top: 20px;
+    zoom: 0.42;
+  }
+  .foot-plant { display: none; }
+  .foot-ground {
+    order: 9;
+    grid-column: 1 / -1;
+    left: auto;
+    top: auto;
+    z-index: 2;                                    /* in front of the windmill's base */
+    width: calc(100% + 48px);
+    height: 70px;
+    margin: -78px 0 0 -24px;
+    object-fit: cover;
+    object-position: left bottom;
+  }
+
+
+  /* ======================= INNER PAGES: shared ======================= */
+  /* Their stages (the 1440 artboards) become normal columns */
+  .visit-top .section-stage,
+  .fl-top .section-stage,
+  .ab-hero .section-stage,
+  .ab-grow .section-stage,
+  .ab-stats .section-stage,
+  .ab-media .section-stage,
+  .sh-top .section-stage {
+    position: relative;
+    transform: none;
+    width: auto;
+    height: auto;
+  }
+  .visit-top, .fl-top, .ab-hero, .ab-grow, .ab-stats, .ab-media, .sh-top { height: auto !important; }
+  /* Paragraphs broken by hand for desktop: let them wrap on phones */
+  .iq-intro .line, .fl-intro .line, .ab-para .line, .sh-intro .line,
+  .iq-intro .line > span, .fl-intro .line > span, .ab-para .line > span, .sh-intro .line > span {
+    display: inline !important;
+    overflow: visible;
+    transform: none !important;
+  }
+  .iq-intro, .fl-intro, .ab-para, .sh-intro { white-space: normal !important; }
+  .iq-intro .line + .line::before, .fl-intro .line + .line::before,
+  .ab-para .line + .line::before, .sh-intro .line + .line::before { content: " "; }
+  /* Shared phone type sizes */
+  .visit-headline, .fl-heading, .ab-heading, .ab-title, .sh-heading, .faq-title, .iq-heading {
+    font-size: 38px !important;
+    line-height: 1.1 !important;
+  }
+  .fl-intro, .ab-para, .sh-intro, .iq-intro { font-size: 16px !important; line-height: 1.45 !important; }
+
+
+  /* ======================= VISIT ======================= */
+  .visit-top .section-stage { padding-top: 104px; }
+  .visit-headline { position: relative; left: auto; top: auto; width: auto; padding: 0 22px; }
+  .visit-mountains { position: relative; left: -45%; top: auto; width: 190%; margin-top: 18px; display: block; }
+  .visit-ground { display: none; }
+  .vslider {
+    position: relative;
+    inset: auto;
+    margin-top: -4px;
+    padding: 22px 22px 86px;
+    background: #cca47e;                    /* same brown as the ground illustration */
+  }
+  .vslide { position: relative; inset: auto; display: none; }
+  .vslide.active { display: block; }
+  .v-photo { position: relative; left: auto; top: auto; width: 100%; height: 58vw; opacity: 1; }
+  .v-text { position: relative; left: auto; top: auto; width: auto; margin-top: 18px; transform: none; }
+  .v-text h2 { font-size: 30px; }
+  .v-text p { font-size: 15.5px; line-height: 1.45; }
+  .v-arrow { top: auto; bottom: 26px; width: 34px; height: 30px; }
+  .v-prev { left: 22px; }
+  .v-next { left: auto; right: 22px; }
+  .faq { --s: 0.85; padding: 56px 22px 10px; }
+  .faq-list { width: auto; }
+
+
+  /* ======================= FLOWERS ======================= */
+  .fl-top .section-stage { padding: 100px 22px 6px; }
+  .fl-heading, .fl-intro { position: relative; left: auto; top: auto; width: auto; }
+  .fl-intro { margin-top: 12px; }
+  .fl-search { position: relative; left: auto; top: auto; width: auto; margin-top: 26px; }
+  .fl-search input { font-size: 16px; }   /* 16px stops iPhones zooming in */
+  .fl-search-line { position: relative; left: auto; top: auto; width: 100%; display: block; }
+  .fl-filter { position: relative; right: auto; top: auto; margin-top: 14px; z-index: 6; }
+  .fl-panel { left: 0; right: auto; width: calc(100vw - 44px); max-height: 60vh; overflow-y: auto; box-sizing: border-box; }
+  .fl-library { --s: 0.64; padding: 18px 22px 40px; }
+  .fl-grid { grid-template-columns: 1fr 1fr; column-gap: 14px; row-gap: 26px; padding-left: 0; }
+  .fl-modal { --s: 0.9; }
+  .fl-modal-card { grid-template-columns: 1fr; width: 92vw; max-height: 88svh; }
+  .fl-modal-photo { min-height: 0; height: 34svh; }
+  .fl-modal-info { max-height: 46svh; overflow-y: auto; }
+
+
+  /* ======================= INQUIRE ======================= */
+  .iq { --s: 0.85; grid-template-columns: 1fr; padding: 100px 22px 40px; }
+  .iq-right {
+    margin-top: 34px;
+    padding: 28px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(26, 26, 26, 0.2);
+  }
+  .iq-patch { width: 100%; }
+  .iq-patch-hint::after { content: ""; }
+
+
+  /* ======================= ABOUT ======================= */
+  .ab-hero .section-stage { display: flex; flex-direction: column; padding-top: 96px; }
+  .ab-heading, .ab-intro { position: relative; left: auto; top: auto; padding: 0 22px; white-space: normal; }
+  .ab-intro { margin-top: 12px; }
+  .ab-photo {
+    position: relative;
+    order: 5;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: 118vw;
+    margin-top: 26px;
+    object-position: 50% 50%;
+    transform: none !important;
+  }
+  .ab-fade { display: none; }
+  .ab-credit { order: 6; right: 12px; bottom: 10px; position: absolute; }
+
+  .ab-grow .section-stage { padding: 56px 0 50px; }
+  .ab-grow .ab-title { position: relative; top: auto; width: auto; padding: 0 22px; }
+  .ab-hint { position: relative; top: auto; width: auto; margin-top: 8px; }
+  /* The field keeps its desktop size but is shown at 55%, centred,
+     so the flowers stay big and the edges run off the screen */
+  .ab-field {
+    position: relative;
+    left: 50%;
+    top: auto;
+    margin: -150px 0 0 -600px;
+    transform: scale(0.55);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+  .ab-track { position: relative; left: auto; top: auto; width: auto; height: 0; margin: 34px 34px 0; }
+  .ab-line { width: 100%; }
+  .ab-handle { width: 22px; height: 22px; margin: -11px 0 0 -11px; }   /* bigger for thumbs */
+  .ab-dot { font-size: 11px; white-space: normal; width: 64px; text-align: center; line-height: 1.2; }
+  .ab-stop-text { position: relative; top: auto; width: auto; margin-top: 76px; padding: 0 22px; font-size: 16px !important; }
+
+  .ab-stats .section-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 10px;
+    padding: 78px 16px;
+    overflow: hidden;
+  }
+  .ab-edge-top { top: 0; }
+  .ab-edge-bottom { top: auto; bottom: 0; }
+  .ab-band { top: 70px; bottom: 70px; height: auto; }
+  .ab-stat { position: relative; left: auto !important; top: auto; width: auto; }
+  .ab-stat b { font-size: 40px; }
+  .ab-stat span { font-size: 14px; }
+
+  .ab-media .section-stage { padding: 50px 0 60px; }
+  .ab-media .ab-title { position: relative; top: auto; }
+  .ab-media-window {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: 470px;
+    margin-top: 26px;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .ab-edge { display: none; }
+  .ab-card { width: 250px; }
+  .ab-card-img { width: 250px; height: 333px; }
+  .ab-prev, .ab-next { display: none; }      /* swipe instead */
+
+
+  /* ======================= SHOP ======================= */
+  .sh-top .section-stage { padding: 100px 22px 6px; }
+  .sh-heading, .sh-intro { position: relative; left: auto; top: auto; width: auto; }
+  .sh-intro { margin-top: 12px; }
+  .sh-tabs {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    justify-content: flex-start;
+    gap: 24px;
+    margin: 28px -22px 0;
+    padding: 0 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sh-tab { flex: none; font-size: 16px; padding: 10px 0 8px; }
+  .sh-grid-wrap { --s: 1; padding: 22px 18px 50px; }
+  .sh-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
+  .sh-card-img { height: auto; aspect-ratio: 3 / 4; }
+  .sh-card-add { opacity: 1; transform: none; }   /* no hover on phones, so always show it */
+  .sh-card-name { font-size: 15px; }
+  .sh-card-price { font-size: 14px; }
+  .sh-modal { --s: 0.92; }
+  .sh-modal-card { grid-template-columns: 1fr; width: 92vw; max-height: 90svh; overflow-y: auto; }
+  .sh-modal-img { min-height: 0; height: 30svh; }
+  .sh-modal-info { padding: 20px 8px 8px; }
+  .sh-modal-name { font-size: 32px; }
+  .sh-bag { --s: 0.92; width: 100%; }
+  .sh-view-checkout input:not([type="radio"]), .sh-view-checkout textarea { font-size: 16px; }
+}

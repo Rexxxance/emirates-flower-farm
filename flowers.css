@@ -1,0 +1,363 @@
+/* ==========================================================
+   FLOWERS PAGE (Artboard 11)
+   Numbers are artboard pixels. Things inside .section-stage are
+   scaled by --s automatically; everything else uses
+   calc(Npx * var(--s)) so it scales the same way.
+   ========================================================== */
+
+/* ---------- Top: heading, paragraph, search, filter ---------- */
+.fl-top {
+  height: calc(470px * var(--s));
+  z-index: 5;                          /* the filter panel opens over the grid */
+}
+
+.fl-heading {
+  left: 0;
+  width: 1440px;
+  top: 172px;                          /* close to the paragraph */
+  text-align: center;
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(60.45px * var(--bloom-size));
+  line-height: 1.1;
+  transform: scaleX(0.9);              /* the heading is squeezed to 90% in Illustrator */
+  transform-origin: center;
+}
+
+.fl-intro {
+  left: 0;
+  width: 1440px;
+  top: 230px;
+  text-align: center;                  /* heading + paragraph centred on the page */
+  margin: 0;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(22.5px * var(--bloom-size));
+  line-height: 1.35;
+  letter-spacing: -0.013em;
+  white-space: nowrap;                 /* line breaks are set by hand in the HTML */
+}
+.fl-intro .line + .line > span { transition-delay: 0.08s; }
+
+/* Search bar: icon + line, like the artboard */
+.fl-search {
+  left: 125.1px;
+  top: 424px;
+  width: 380px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  color: var(--ink);
+}
+/* Your hand drawn stroke under the search bar (Artboard 11).
+   It redraws when you click into the search. */
+.fl-search-line {
+  left: 128.6px;
+  top: 453.4px;
+  width: 387.1px;
+  height: 4.1px;
+  overflow: visible;
+}
+.fl-search-line path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.fl-top:has(.fl-search input:focus) .fl-search-line path { animation: draw-line 0.8s ease-out; }
+.fl-search svg { width: 14px; height: 14px; flex: none; }
+.fl-search input {
+  flex: 1;
+  border: 0;
+  background: none;
+  outline: none;
+  font: 15px "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.fl-search input::placeholder { color: #9a988c; }
+
+/* Filter: button on the right, panel drops down under it */
+.fl-filter {
+  right: calc(1440px - 1314.9px);      /* lines up with the right edge of the grid */
+  top: 418px;
+}
+.fl-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: 16px "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+}
+.fl-filter-btn svg { width: 18px; height: 14px; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.fl-filter-count:empty { display: none; }
+.fl-filter-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.fl-panel {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  width: 400px;
+  padding: 20px 22px 18px;
+  border-radius: 10px;
+  background: var(--cream);
+  box-shadow: 0 12px 40px rgba(26, 26, 26, 0.12), 0 0 0 1px rgba(26, 26, 26, 0.08);
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+}
+.fl-panel h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6d6b61;
+}
+.fl-group + .fl-group { margin-top: 16px; }
+.fl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* One option. Selected = filled dark. */
+.fl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(26, 26, 26, 0.2);
+  border-radius: 20px;
+  background: none;
+  font: 13px "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.fl-chip:hover { border-color: var(--ink); }
+.fl-chip.on { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.fl-chip i {                           /* little colour dot in the colour chips */
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.fl-panel-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(26, 26, 26, 0.1);
+  font-size: 13px;
+  color: #8a887d;
+}
+.fl-clear {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+
+/* ---------- The grid ---------- */
+.fl-library {
+  position: relative;
+  padding: calc(23.5px * var(--s)) 0 calc(60px * var(--s));
+}
+.fl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(256.15px * var(--s)));
+  column-gap: calc(55.06px * var(--s));
+  row-gap: calc(46px * var(--s));
+  padding-left: calc(125.1px * var(--s));
+}
+
+/* One card: coloured box + name + colour dot */
+.fl-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  /* cards fade up one after another as they scroll in (flowers.js) */
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 0.07s);
+}
+.fl-card.shown { opacity: 1; transform: none; }
+.fl-card.gone { display: none; }       /* hidden by search / filter */
+
+.fl-box {
+  position: relative;
+  height: calc(316.56px * var(--s));
+  border-radius: calc(10px * var(--s));
+  overflow: hidden;                    /* the flower runs off the bottom, like the artboard */
+}
+
+/* The illustration: centred, with room on top, stem running off the bottom.
+   flowers.js sets its size from the drawing's shape. */
+.fl-art {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  transform-origin: 50% 100%;          /* tilts from the bottom of the stem */
+}
+
+.fl-card:focus-visible .fl-box { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.fl-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: calc(12px * var(--s));
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(23px * var(--bloom-size) * var(--s));
+  letter-spacing: -0.013em;
+  color: var(--ink);
+}
+.fl-dot {
+  display: inline-block;
+  flex: none;
+  width: calc(17.5px * var(--s));
+  height: calc(17.5px * var(--s));
+  border-radius: 50%;
+}
+
+.fl-empty {
+  margin: 0;
+  padding: calc(40px * var(--s)) calc(125px * var(--s));
+  font: calc(20px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #8a887d;
+}
+
+
+/* ---------- Popup ---------- */
+.fl-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(26, 26, 26, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.fl-modal[hidden] { display: none; }
+.fl-modal.open { opacity: 1; }
+
+.fl-modal-card {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  width: min(calc(820px * var(--s)), 90vw);
+  padding: calc(14px * var(--s));     /* space around the photo */
+  border-radius: calc(18px * var(--s));
+  overflow: hidden;
+  background: var(--cream);
+  transform: translateY(24px) scale(0.98);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fl-modal.open .fl-modal-card { transform: none; }
+
+.fl-modal-photo {                       /* full height on the left, with padding */
+  width: 100%;
+  height: 100%;
+  min-height: calc(420px * var(--s));
+  object-fit: cover;
+  border-radius: calc(10px * var(--s));
+  background: #ecebe3;
+}
+
+.fl-modal-info {
+  position: relative;
+  padding: calc(24px * var(--s)) calc(28px * var(--s)) calc(18px * var(--s)) calc(34px * var(--s));
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.fl-modal-eyebrow {
+  margin: 0;
+  font-size: calc(12px * var(--s));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a887d;
+}
+.fl-modal-name {
+  margin: calc(14px * var(--s)) 0 0;   /* more room under the small top line */
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(38px * var(--s));
+  line-height: 1.1;
+}
+.fl-modal-variety {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+  margin: calc(8px * var(--s)) 0 0;
+  font-size: calc(16px * var(--s));
+}
+.fl-modal-latin {
+  margin: calc(2px * var(--s)) 0 0;
+  font-style: italic;
+  font-size: calc(15px * var(--s));
+  color: #6d6b61;
+}
+.fl-modal-desc {
+  margin: calc(14px * var(--s)) 0 0;
+  font-size: calc(15px * var(--s));
+  line-height: 1.3;
+}
+
+/* Facts table: 2 columns of label + value */
+.fl-modal-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10px * var(--s)) calc(20px * var(--s));
+  margin: calc(16px * var(--s)) 0 0;
+  padding-top: calc(14px * var(--s));
+  border-top: 1px solid rgba(26, 26, 26, 0.12);
+}
+.fl-modal-facts div { margin: 0; }
+.fl-modal-facts dt {
+  font-size: calc(11px * var(--s));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a887d;
+}
+.fl-modal-facts dd {
+  margin: calc(2px * var(--s)) 0 0;
+  font-size: calc(13.5px * var(--s));
+  line-height: 1.3;
+}
+
+
+/* ---------- Falling petals ---------- */
+.petals { left: 0; top: 0; width: 1440px; height: 420px; pointer-events: none; overflow: hidden; }
+.petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+
+/* Heading + paragraph slide up when the top comes into view (page.js adds "in-view") */
+.in-view .fl-heading .line > span,
+.in-view .fl-intro .line > span { transform: none; }
+
+/* Logo intro: hide the grid too until the logo has landed */
+.page-flowers .fl-library { transition: opacity 1s ease 0.3s; }
+.intro .fl-library { opacity: 0; visibility: hidden; }

@@ -1,0 +1,483 @@
+/* ==========================================================
+   SHOP PAGE
+   Only for shop.html. Menu, footer, .section and .section-stage
+   come from style.css. Line reveals, logo intro and the menu
+   come from visit.css (this page uses the page-visit class too).
+   Sizes are artboard pixels (1440 wide): inside .section-stage they
+   scale on their own, everywhere else they use calc(Npx * var(--s)).
+   Grey boxes (.sh-ph) are placeholders for the packaging photos.
+   ========================================================== */
+
+.page-shop .in-view .line > span { transform: none; }
+
+/* The grid isn't a .section, so hide / fade it with the logo intro too */
+.page-shop .sh-grid-wrap { transition: opacity 1s ease 0.3s; }
+.intro .sh-grid-wrap { visibility: hidden; opacity: 0; }
+
+/* Grey placeholder box */
+.sh-ph { background: #ecebe3; }
+
+
+/* ---------- Top: heading, paragraph, tabs ---------- */
+.sh-top { height: calc(430px * var(--s)); }
+
+.sh-heading {
+  left: 0;
+  width: 1440px;
+  top: 172px;
+  margin: 0;
+  text-align: center;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(60px * var(--bloom-size));
+  line-height: 1.1;
+}
+.sh-intro {
+  left: 0;
+  width: 1440px;
+  top: 228px;
+  margin: 0;
+  text-align: center;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(22.5px * var(--bloom-size));
+  line-height: 1.35;
+  letter-spacing: -0.013em;
+  white-space: nowrap;                 /* line breaks are set by hand in the HTML */
+}
+.sh-intro .line:nth-child(2) > span { transition-delay: 0.06s; }
+.sh-intro .line:nth-child(3) > span { transition-delay: 0.12s; }
+
+.sh-tabs {
+  left: 0;
+  width: 1440px;
+  top: 360px;
+  display: flex;
+  justify-content: center;
+  gap: 44px;
+}
+.sh-tab {
+  position: relative;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 17px "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  color: #9a988c;
+  transition: color 0.3s ease;
+}
+.sh-tab:hover,
+.sh-tab.active { color: var(--ink); }
+/* Underline grows in under the active tab */
+.sh-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-tab.active::after { transform: scaleX(1); }
+
+
+/* ---------- Product grid (normal flow, so it can grow) ---------- */
+.sh-grid-wrap {
+  position: relative;
+  padding: calc(10px * var(--s)) 0 calc(80px * var(--s));
+}
+.sh-grid {
+  display: grid;
+  grid-template-columns: repeat(4, calc(270px * var(--s)));
+  justify-content: center;
+  gap: calc(48px * var(--s)) calc(30px * var(--s));
+}
+
+.sh-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-card.shown { opacity: 1; transform: none; }
+.sh-card.gone { display: none; }           /* hidden by the tabs */
+
+.sh-card-img {
+  display: block;
+  position: relative;
+  height: calc(340px * var(--s));
+  border-radius: calc(10px * var(--s));
+  overflow: hidden;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-card:hover .sh-card-img { transform: translateY(calc(-6px * var(--s))); }
+/* Small "Add" pill that shows on hover */
+.sh-card-add {
+  position: absolute;
+  right: calc(12px * var(--s));
+  bottom: calc(12px * var(--s));
+  padding: calc(7px * var(--s)) calc(14px * var(--s));
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.sh-card:hover .sh-card-add,
+.sh-card:focus-visible .sh-card-add { opacity: 1; transform: none; }
+
+.sh-card-cat {
+  display: block;
+  margin-top: calc(14px * var(--s));
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+}
+.sh-card-name {
+  display: block;
+  margin-top: calc(3px * var(--s));
+  font: calc(18px * var(--s)) / 1.3 "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+}
+.sh-card-price {
+  display: block;
+  margin-top: calc(3px * var(--s));
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #555;
+}
+.sh-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 10px; }
+
+
+/* ---------- Shared bits: buttons, close X ---------- */
+.sh-btn {
+  display: block;
+  width: 100%;
+  padding: calc(14px * var(--s)) 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  cursor: pointer;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.sh-btn:hover { transform: scale(1.02); }
+.sh-btn:active { transform: scale(0.98); }
+
+/* X made of two lines */
+.sh-close {
+  position: relative;
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sh-close::before,
+.sh-close::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  top: 50%;
+  width: 70%;
+  height: 1.5px;
+  background: var(--ink);
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+.sh-close::after { transform: rotate(-45deg); }
+.sh-close:hover::before { transform: rotate(135deg); }
+.sh-close:hover::after { transform: rotate(45deg); }
+
+
+/* ---------- Product popup ---------- */
+.sh-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(26, 26, 26, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.sh-modal[hidden] { display: none; }
+.sh-modal.open { opacity: 1; }
+
+.sh-modal-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  width: min(calc(860px * var(--s)), 92vw);
+  padding: calc(14px * var(--s));
+  border-radius: calc(18px * var(--s));
+  background: var(--cream);
+  transform: translateY(24px) scale(0.98);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-modal.open .sh-modal-card { transform: none; }
+.sh-modal-img {
+  min-height: calc(480px * var(--s));
+  border-radius: calc(10px * var(--s));
+}
+.sh-modal-info {
+  display: flex;
+  flex-direction: column;
+  padding: calc(30px * var(--s)) calc(30px * var(--s)) calc(16px * var(--s)) calc(36px * var(--s));
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+}
+.sh-modal-cat { margin: 0; font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-modal-name {
+  margin: calc(6px * var(--s)) 0 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(40px * var(--s));
+  line-height: 1.1;
+}
+.sh-modal-price { margin: calc(10px * var(--s)) 0 0; font-size: calc(19px * var(--s)); }
+.sh-modal-desc {
+  margin: calc(22px * var(--s)) 0 0;
+  font-size: calc(17px * var(--s));
+  line-height: 1.45;
+  color: #555;
+}
+.sh-modal-note { margin: calc(10px * var(--s)) 0 0; font-size: calc(14px * var(--s)); color: #9a988c; }
+.sh-modal-note:empty { display: none; }
+
+.sh-modal-buy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(14px * var(--s));
+  margin-top: auto;                        /* sits at the bottom of the card */
+  padding-top: calc(24px * var(--s));
+}
+.sh-modal-buy .sh-add { flex: 1 0 100%; }
+.sh-qty-label { font-size: calc(14px * var(--s)); color: #9a988c; }
+
+/* Quantity stepper: − 1 + */
+.sh-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(26, 26, 26, 0.25);
+  border-radius: 99px;
+}
+.sh-qty button {
+  width: calc(34px * var(--s));
+  height: calc(34px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(17px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.sh-qty button:disabled { opacity: 0.25; cursor: default; }
+.sh-qty span {
+  min-width: calc(26px * var(--s));
+  text-align: center;
+  font: calc(15px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.sh-modal-close {
+  position: absolute;
+  top: calc(18px * var(--s));
+  right: calc(18px * var(--s));
+}
+
+
+/* ---------- Bag drawer ---------- */
+.sh-bag-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(26, 26, 26, 0.3);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.sh-bag-shade[hidden] { display: none; }
+.sh-bag-shade.open { opacity: 1; }
+
+.sh-bag {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  width: max(calc(460px * var(--s)), 340px);
+  height: 100%;
+  padding: calc(34px * var(--s)) calc(34px * var(--s)) calc(28px * var(--s));
+  box-sizing: border-box;
+  background: var(--cream);
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-bag.open { transform: none; }
+
+.sh-bag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: calc(18px * var(--s));
+  border-bottom: 1px solid rgba(26, 26, 26, 0.15);
+}
+.sh-bag-title {
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(34px * var(--s));
+}
+
+/* Only the active view shows */
+.sh-view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+.sh-view.active { display: flex; }
+
+.sh-bag-items { flex: 1; overflow-y: auto; }
+.sh-bag-empty { margin: calc(24px * var(--s)) 0; color: #9a988c; font-size: calc(16px * var(--s)); }
+.sh-bag.has-items .sh-bag-empty { display: none; }
+.sh-bag:not(.has-items) .sh-to-checkout { opacity: 0.3; pointer-events: none; }
+
+/* One row per item */
+.sh-item {
+  display: grid;
+  grid-template-columns: calc(70px * var(--s)) 1fr auto;
+  gap: calc(16px * var(--s));
+  align-items: center;
+  padding: calc(16px * var(--s)) 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+  font-size: calc(15px * var(--s));
+}
+.sh-item-img { height: calc(86px * var(--s)); border-radius: calc(6px * var(--s)); }
+.sh-item-name { margin: 0 0 calc(8px * var(--s)); font-size: calc(16px * var(--s)); }
+.sh-item-price { text-align: right; }
+.sh-item-remove {
+  display: block;
+  margin-top: calc(8px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sh-item .sh-qty button { width: calc(28px * var(--s)); height: calc(28px * var(--s)); }
+
+.sh-bag-foot { padding-top: calc(18px * var(--s)); }
+.sh-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 calc(10px * var(--s));
+  font-size: calc(16px * var(--s));
+}
+.sh-total { font-size: calc(19px * var(--s)); }
+.sh-bag-foot .sh-btn { margin-top: calc(14px * var(--s)); }
+
+/* Checkout form */
+.sh-view-checkout { overflow-y: auto; padding-top: calc(18px * var(--s)); }
+.sh-view-checkout label {
+  display: block;
+  margin-bottom: calc(14px * var(--s));
+  font-size: calc(13px * var(--s));
+  color: #9a988c;
+}
+.sh-view-checkout input:not([type="radio"]),
+.sh-view-checkout textarea {
+  display: block;
+  width: 100%;
+  margin-top: calc(4px * var(--s));
+  padding: calc(8px * var(--s)) 0;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.25);
+  background: none;
+  outline: none;
+  resize: none;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  transition: border-color 0.3s ease;
+}
+.sh-view-checkout input:focus,
+.sh-view-checkout textarea:focus { border-bottom-color: var(--ink); }
+.sh-view-checkout .bad { border-bottom-color: #c0392b !important; }
+.sh-get { margin: calc(6px * var(--s)) 0 calc(14px * var(--s)); padding: 0; border: 0; }
+.sh-get legend { margin-bottom: calc(8px * var(--s)); font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-view-checkout .sh-radio {
+  display: flex;
+  align-items: center;
+  gap: calc(10px * var(--s));
+  margin-bottom: calc(8px * var(--s));
+  font-size: calc(16px * var(--s));
+  color: var(--ink);
+  cursor: pointer;
+}
+.sh-radio span { margin-left: auto; color: #9a988c; }
+.sh-radio input { accent-color: var(--ink); }
+.sh-pay-note { margin: 0; font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-error { margin: calc(8px * var(--s)) 0 0; font-size: calc(13px * var(--s)); color: #c0392b; }
+.sh-view-checkout .sh-bag-foot { margin-top: auto; }
+.sh-back {
+  display: block;
+  margin: calc(12px * var(--s)) auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(14px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Order placed */
+.sh-view-done { justify-content: center; text-align: center; }
+.sh-done-title {
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-size: calc(44px * var(--s));
+}
+.sh-done-text {
+  margin: calc(12px * var(--s)) 0 calc(28px * var(--s));
+  font-size: calc(16px * var(--s));
+  line-height: 1.45;
+  color: #555;
+}
+
+/* Number on the bag icon in the menu */
+.sh-count {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  font: 10.5px/17px "SF Pro", -apple-system, Arial, sans-serif;
+  text-align: center;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sh-count.show { transform: scale(1); }
+.sh-count.bump { animation: sh-bump 0.4s ease; }
+@keyframes sh-bump { 50% { transform: scale(1.35); } }

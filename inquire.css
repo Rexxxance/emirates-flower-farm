@@ -1,0 +1,330 @@
+/* ==========================================================
+   INQUIRE PAGE (Artboard 12)
+   A normal (not absolute) layout so the form can grow when
+   lines appear. Sizes are artboard px x --s, like the FAQ.
+   ========================================================== */
+
+.iq {
+  display: grid;
+  grid-template-columns: calc(580.2px * var(--s)) calc(516.8px * var(--s));   /* form starts at x = 770 */
+  padding: calc(160px * var(--s)) 0 calc(70px * var(--s)) calc(189.8px * var(--s));
+  align-items: start;
+}
+
+/* ---------- Left: heading, paragraph, points ---------- */
+.iq-heading {
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(60.45px * var(--bloom-size) * var(--s));
+  line-height: 1.1;
+  transform: scaleX(0.9);              /* squeezed to 90% like in Illustrator */
+  transform-origin: left;
+}
+.iq-intro {
+  margin: calc(2px * var(--s)) 0 0;   /* close under the heading */
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(22.5px * var(--bloom-size) * var(--s));
+  line-height: 1.35;
+  letter-spacing: -0.013em;
+  white-space: nowrap;                 /* line breaks set by hand in the HTML */
+}
+
+.iq-points {
+  margin: calc(40px * var(--s)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.iq-points li { margin: 0; }
+.iq-points button {
+  display: flex;
+  align-items: baseline;
+  gap: calc(16px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: "Bethany", Georgia, serif;
+  font-size: calc(36px * var(--bloom-size) * var(--s));
+  line-height: 1.05;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+}
+.iq-points button:hover { transform: translateX(8px); }
+.iq-num { font-size: 0.7em; }
+
+/* Slide-up reveal for every line on the left (page.js adds "in-view") */
+.iq-left .line > span,
+.iq-points .line > button { display: block; transform: translateY(105%); transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.iq-points .line > button { display: flex; }
+.iq-intro .line:nth-child(2) > span { transition-delay: 0.06s; }
+.iq-intro .line:nth-child(3) > span { transition-delay: 0.12s; }
+.iq-intro .line:nth-child(4) > span { transition-delay: 0.18s; }
+.iq-intro .line:nth-child(5) > span { transition-delay: 0.24s; }
+.iq-points .line:nth-child(n) > button { transition-delay: calc(0.25s + 0.06s * var(--n, 0)); }
+.in-view .iq-left .line > span,
+.in-view .iq-points .line > button { transform: none; }
+.in-view .iq-points button:hover { transform: translateX(8px); }
+
+
+/* ---------- Right: the sentence form ---------- */
+.iq-right {
+  padding-left: calc(34px * var(--s));
+  border-left: 1px solid rgba(26, 26, 26, 0.2);   /* the thin line from the reference */
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+
+/* The big sentence lines */
+.iq-line {
+  margin: calc(16px * var(--s)) 0 calc(8px * var(--s));
+  font-size: calc(27px * var(--s));
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.iq-form > .iq-line:first-child { margin-top: 0; }
+
+/* Fill in the blank: a small input sitting on an underline */
+.iq-field {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  min-width: calc(220px * var(--s));
+  margin-left: calc(8px * var(--s));   /* a bit of space after the words */
+}
+/* Hand drawn underline (inquire.js adds this svg to every field) */
+.iq-field .iq-stroke {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;                         /* flatter curve */
+  overflow: visible;
+}
+.iq-stroke path {
+  fill: none;
+  stroke: rgba(26, 26, 26, 0.45);
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.3s;
+}
+.iq-field:focus-within .iq-stroke path { stroke: var(--ink); }
+.iq-field input {
+  width: 100%;
+  padding: calc(2px * var(--s)) 0 calc(2px * var(--s)) calc(10px * var(--s));   /* text starts a bit in from the line */
+  border: 0;
+  background: none;
+  outline: none;
+  font: calc(15px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.iq-field input::placeholder { color: #9a988c; }
+.iq-date { min-width: calc(170px * var(--s)); }
+.iq-date input:disabled { opacity: 0.35; }
+
+/* Pills with a little radio dot, like the reference */
+.iq-chips { display: flex; flex-wrap: wrap; gap: calc(7px * var(--s)); }
+.iq-chip { cursor: pointer; }
+.iq-chip input {                      /* the real radio / checkbox, hidden but still usable */
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.iq-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  padding: calc(6px * var(--s)) calc(12px * var(--s));
+  border: 1px solid rgba(26, 26, 26, 0.22);
+  border-radius: 20px;
+  font-size: calc(13px * var(--s));
+  transition: background 0.2s, border-color 0.2s;
+}
+.iq-chip span::before {               /* the dot */
+  content: "";
+  width: calc(8px * var(--s));
+  height: calc(8px * var(--s));
+  border: 1px solid rgba(26, 26, 26, 0.45);
+  border-radius: 50%;
+  transition: background 0.2s, border-color 0.2s;
+}
+.iq-chip:hover span { border-color: var(--ink); }
+.iq-chip input:checked + span { background: #ecebe3; border-color: var(--ink); }
+.iq-chip input:checked + span::before { background: var(--ink); border-color: var(--ink); }
+.iq-chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* The company line slides in when "for a business" is picked */
+.iq-company { animation: iq-in 0.4s ease; }
+@keyframes iq-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.iq-area { display: block; margin-left: 0; }
+.iq-details {
+  display: block;
+  width: 100%;
+  min-height: calc(90px * var(--s));
+  padding: calc(6px * var(--s)) 0 calc(6px * var(--s)) calc(10px * var(--s));
+  border: 0;
+  background: none;
+  outline: none;
+  resize: vertical;
+  font: calc(15px * var(--s)) / 1.4 "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.iq-details::placeholder { color: #9a988c; }
+
+/* Tick box + send button */
+.iq-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  margin-top: calc(26px * var(--s));
+}
+.iq-consent {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--s));
+  font-size: calc(13px * var(--s));
+  cursor: pointer;
+}
+.iq-consent input { width: calc(14px * var(--s)); height: calc(14px * var(--s)); accent-color: var(--ink); }
+.iq-send {
+  position: relative;
+  flex: none;
+  padding: 0 0 calc(6px * var(--s));
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: calc(20px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  cursor: pointer;
+}
+.iq-send svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  overflow: visible;
+}
+.iq-send path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;                /* always there */
+}
+.iq-send:hover path,
+.iq-send:focus-visible path { animation: draw-line 0.8s ease-out; }   /* redraws on hover */
+
+/* Error notes: hidden until inquire.js finds a problem */
+.iq-err {
+  display: none;
+  margin: calc(6px * var(--s)) 0 0;
+  font-size: calc(12.5px * var(--s));
+  color: #b3402e;
+}
+.iq-err.show { display: block; }
+
+/* ---------- Thank you ---------- */
+.iq-thanks { padding-top: calc(10px * var(--s)); font-size: calc(17px * var(--s)); line-height: 1.5; }
+.iq-thanks:not([hidden]) { animation: iq-in 0.6s ease; }
+.iq-thanks-title {
+  margin: 0 0 calc(8px * var(--s));
+  font-size: calc(34px * var(--s));
+  letter-spacing: -0.015em;
+}
+.iq-thanks p { margin: 0 0 calc(6px * var(--s)); }
+.iq-thanks-links {
+  display: flex;
+  gap: calc(22px * var(--s));
+  margin-top: calc(22px * var(--s)) !important;
+}
+.iq-thanks-links a,
+.iq-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Logo intro: hide the page until the logo has landed (style.css does the rest) */
+.page-inquire .iq { transition: opacity 1s ease 0.3s; }
+.intro .page-inquire .iq { opacity: 0; }
+
+
+/* ---------- One step at a time ----------
+   Steps stay hidden until inquire.js adds "shown", then fade in. */
+.iq-step:not(.shown) { display: none; }
+.iq-step.shown { animation: iq-in 0.5s ease; }
+
+
+/* ---------- Flower patch ----------
+   Plants grow up from the line when you click (inquire.js, part 5). */
+.iq-patch {
+  position: relative;
+  width: calc(470px * var(--s));
+  height: calc(250px * var(--s));
+  margin-top: calc(36px * var(--s));
+  cursor: pointer;
+  outline: none;
+}
+.iq-patch-hint {
+  position: absolute;
+  left: 0;
+  bottom: calc(70px * var(--s));       /* above the bushes */
+  margin: 0;
+  font: calc(14px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #8a887d;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.iq-patch.planted .iq-patch-hint { opacity: 0; }
+.iq-patch-plants { position: absolute; inset: 0; }   /* no clipping, flowers can hang over the edges */
+.iq-patch-grass {                      /* bushes in front of the flowers */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.iq-patch-grass .grass { bottom: calc(-4px * var(--s)); }   /* sways with the same CSS as the home page */
+
+/* One plant: the outer box sways (inquire.js), the image grows in */
+.iq-plant {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transition: opacity 0.6s;
+}
+.iq-plant img {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: iq-grow 1.1s cubic-bezier(0.2, 1.4, 0.4, 1);   /* grows with a little bounce */
+}
+@keyframes iq-grow {
+  from { transform: scale(0.4, 0); opacity: 0; }
+  30%  { opacity: 1; }
+}
+.iq-plant.leaving { opacity: 0; }
+
+.iq-patch-clear {
+  position: absolute;
+  right: 0;
+  bottom: calc(-30px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #8a887d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.iq-patch-clear:hover { color: var(--ink); }

@@ -1,0 +1,715 @@
+/* ==========================================================
+   Emirates Flower Farm
+   ========================================================== */
+
+/* ---------- Colours (from the Illustrator file) ---------- */
+:root {
+  --cream: #fffff8;   /* page background */
+  --ink: #1a1a1a;     /* text, logo */
+  --green: #417028;   /* farm status band */
+  --bloom-size: 0.8;  /* text size for Blooming + Day sections (1 = artboard size) */
+  --s: 1;             /* design scale for the whole page, set by script.js */
+}
+
+/* Stop sideways scrolling when artwork hangs off the edges */
+html, body { overflow-x: clip; }
+
+* { box-sizing: border-box; }
+
+/* Fonts installed on this computer (from Illustrator).
+   Other computers will see the fallback font. */
+@font-face {
+  font-family: "Bethany";
+  src: url("fonts/bethany.woff2") format("woff2"), local("BethanyElingston"), local("Bethany Elingston");
+  font-display: swap;
+}
+/* no-liga: Bethany swaps in swash letters (curly B, joined "th") by default.
+   The Illustrator text uses the plain letters, so switch those off everywhere. */
+body { font-variant-ligatures: none; font-feature-settings: "liga" 0; }
+@font-face {
+  font-family: "SF Pro";
+  src: local("SFProDisplay-Regular"), local("SF Pro Display");
+}
+
+html { background: var(--cream); }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  transition: opacity 0.5s ease, background-color 1s ease;   /* page dissolve + intro fade */
+}
+
+/* Page dissolve: fading out before going to another page,
+   and fading in when we arrive */
+.page-enter body,
+.page-leave body { opacity: 0; }
+
+.logo-link { display: contents; }    /* the link adds no box, the logo stays as it is */
+
+
+/* ==========================================================
+   HERO
+   ========================================================== */
+
+.hero {
+  position: relative;
+  height: 100vh;                     /* the hero always fills the screen */
+  overflow: hidden;            /* flowers that stick out get cut off */
+  background: var(--cream);
+  transition: background-color 1s ease;
+}
+
+/* The 1440 x 900 artboard, scaled by script.js (--s)
+   so it is always exactly as wide as the screen. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  transform: scale(var(--s));
+  transform-origin: top left;
+}
+
+/* Everything on the stage is placed with the artboard's x / y */
+.stage > * { position: absolute; }
+
+/* The flower field: 1440 x 900 like the artboard, pinned to the bottom
+   of the hero and scaled with its own --f so it fits under the text. */
+.field {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1440px;
+  height: 900px;
+  transform: translateX(-50%) scale(var(--f));
+  transform-origin: bottom center;
+  transition: opacity 1.2s ease;
+}
+
+
+/* ---------- One plant (made in script.js) ---------- */
+.plant {
+  position: absolute;
+  will-change: transform;      /* tells the browser this will animate a lot */
+}
+.plant img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.plant .head {
+  position: absolute;
+  transform-origin: 50% 100%;  /* the flower head bends from its bottom */
+  will-change: transform;
+}
+
+
+/* ---------- Logo ----------
+   Fixed on the screen. script.js sets its left, top and width every frame:
+   it starts in the hero and slides into the menu bar as you scroll. */
+.logo {
+  position: fixed;
+  z-index: 60;
+  aspect-ratio: 224.5 / 63.67;
+  fill: currentColor;          /* logo takes the text colour */
+  color: var(--ink);
+  /* Slow, eased start, then a small soft bounce as it lands
+     (the 1.25 makes it go slightly past its spot and settle back) */
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1.25), color 0.5s ease;
+}
+
+/* The pen strokes inside the logo mask.
+   pathLength="1" makes every stroke length 1, so:
+   dashoffset 1.1 = not drawn yet, dashoffset 0 = fully drawn */
+#logo-mask .pen {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur) linear var(--delay);
+}
+
+/* ---------- Headline + buttons ---------- */
+.headline {
+  margin: 0;
+  left: 507.5px;
+  top: 199.2px;                      /* moved up 20px for more room above the buttons */
+  width: 425.9px;
+  transition: opacity 1s ease 0.4s;
+}
+.headline img { display: block; width: 100%; }
+
+.btn {
+  top: 284px;                        /* moved up a bit (was 296.3) */
+  height: 36.1px;                    /* 85% of the original 42.5 */
+  display: block;
+  color: var(--ink);
+  transition: opacity 1s ease 0.6s;
+}
+.btn svg { display: block; height: 100%; width: 100%; overflow: visible; }
+/* Both buttons at 85% size, still centred on the page (centre = 720) */
+.btn-visit { left: 537.4px; width: 118.7px; }   /* "Plan a Visit" is a bit shorter */
+.btn-bloom { left: 678.2px; width: 224.8px; }
+
+.btn-text { fill: currentColor; }
+
+.btn-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;         /* the whole line is one dash (length 1) */
+  stroke-dashoffset: 0;        /* 0 = fully drawn */
+}
+
+/* Hover (or keyboard focus): the line draws itself again from the left */
+.btn:hover .btn-line,
+.btn:focus-visible .btn-line {
+  animation: draw-line 0.8s ease-out;
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }   /* 1 = hidden */
+  to   { stroke-dashoffset: 0; }
+}
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+
+
+/* ==========================================================
+   INTRO (only while <html> has the "intro" class)
+   ========================================================== */
+
+.intro body { overflow: hidden; }              /* no scrolling during the intro */
+.intro .hero { background: var(--ink); }       /* dark screen */
+
+/* Hide everything except the logo */
+.intro .field,
+.intro .headline,
+.intro .btn { opacity: 0; }
+
+/* Logo big and white in the middle, like Artboard 3
+   (script.js places it in the centre of the screen) */
+.intro .logo {
+  color: #ffffff;
+  transition: none;   /* start right in the middle, no sliding in on load */
+}
+.intro body { background: var(--ink); }
+.intro .section { visibility: hidden; }   /* only the dark screen + logo */
+.intro .nav { opacity: 0; }
+
+/* Pen strokes start undrawn ... */
+.intro #logo-mask .pen { stroke-dashoffset: 1.1; }
+.intro .pen-final { opacity: 0; }
+/* ... and draw themselves once script.js adds "writing" */
+.intro.writing #logo-mask .pen { stroke-dashoffset: 0; }
+.intro.writing .pen-final { opacity: 1; transition: opacity 0.3s ease 2.4s; }
+
+/* Hover replay (logo.js): "rewrite-reset" snaps the letters back to
+   undrawn, then removing it lets the pens draw them in again */
+.logo { cursor: pointer; }
+.logo .pen-final { transition: opacity 0.3s ease 2.4s; }
+.logo.rewrite-reset #logo-mask .pen { stroke-dashoffset: 1.1; transition: none; }
+.logo.rewrite-reset .pen-final { opacity: 0; transition: none; }
+
+
+/* ==========================================================
+   MENU BAR
+   ========================================================== */
+
+.nav {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(110px * var(--s));
+  pointer-events: none;          /* only the links themselves are clickable */
+}
+/* Frosted haze behind the menu: blurs whatever scrolls under it,
+   strongest at the top and fading out to nothing at the bottom,
+   so there's no hard edge. Change the blur amount to taste. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);       /* Safari */
+  mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%);
+}
+
+.nav-stage {
+  position: absolute;
+  width: 1440px;
+  height: 110px;
+  transform: scale(var(--s));
+  transform-origin: top left;
+}
+.nav-item {
+  position: absolute;
+  opacity: 0;                    /* script.js fades these in on scroll */
+  pointer-events: auto;
+  scale: 0.6;                    /* menu text and icon at 60% of the artboard size */
+}
+.nav-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0);         /* pure black */
+  transition: filter 0.5s ease;
+}
+
+/* Over a dark section the menu turns white.
+   invert(1) flips the black SVG text to pure white. */
+.nav-dark .nav-item img { filter: brightness(0) invert(1); }
+.nav-dark .logo { color: var(--cream); }
+
+
+/* ==========================================================
+   SECTIONS AFTER THE HERO
+   Each one is drawn at 1440px wide (like the artboard) and
+   scaled with --s, the same scale as the hero, so sizes match.
+   ========================================================== */
+
+.section {
+  position: relative;
+  z-index: 2;                    /* sits above the hero (for the fade) */
+}
+.section-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: calc(100% / var(--s));   /* the section height in artboard pixels */
+  transform: scale(var(--s));
+  transform-origin: top left;
+}
+.section-stage > *,
+.reveal > * { position: absolute; }
+.section-stage .reveal { position: static; margin: 0; }
+
+
+/* ---------- Text reveal (like Vero) ----------
+   Each line sits in a box with overflow hidden.
+   The image inside starts pushed down (hidden) and slides up
+   when the section gets the "in-view" class from script.js. */
+.line {
+  overflow: hidden;
+  display: block;
+}
+.line img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translateY(105%);
+  transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i) * 0.12s);   /* each line a bit later */
+}
+.in-view .line img { transform: translateY(0); }
+
+/* Buttons in these sections fade up after the text */
+.section .btn {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+}
+.section.in-view .btn { opacity: 1; transform: none; }
+.btn-light { color: var(--cream); }
+
+
+/* ---------- Farm status ---------- */
+.status {
+  height: calc(294.2px * var(--s));
+  background: var(--green);
+}
+.status-fade {
+  left: -300px;
+  right: -300px;
+  top: -77.5px;
+  height: 80px;
+  background: linear-gradient(to bottom, rgba(65, 112, 40, 0), var(--green));
+}
+
+
+/* ---------- Blooming now ---------- */
+.blooming {
+  height: calc(575.3px * var(--bloom-size) * var(--s));
+  background: var(--cream);
+  overflow: hidden;              /* the grass runs off the right edge */
+}
+
+/* Left and right halves shrink towards their own edge,
+   so the margins and the cut-off grass match the artboard */
+.bloom-left,
+.bloom-right {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 575.3px;
+  transform: scale(var(--bloom-size));
+}
+.bloom-left {
+  transform-origin: 100px 0;                   /* the left margin of the text */
+  transform: translateX(60px) scale(var(--bloom-size));   /* 60px right of the artboard */
+}
+.bloom-right {
+  transform-origin: 1440px 0;                  /* the right edge of the screen */
+  transform: translateY(60px) scale(var(--bloom-size));   /* 60px lower than the artboard */
+}
+.bloom-left > *, .bloom-right > *,
+.bloom-left .reveal > *, .bloom-right .reveal > * { position: absolute; }
+.bloom-left .reveal, .bloom-right .reveal { position: static; margin: 0; }
+
+/* The saffron + grass, bigger than the artboard.
+   Grows from the right edge at grass level (y = 440). */
+.bloom-plant,
+.bloom-card {
+  inset: 0;
+  --plant-size: 1.3;
+}
+.bloom-plant {
+  transform: scale(var(--plant-size));
+  transform-origin: 1440px 440px;
+}
+.bloom-plant > *, .bloom-card > *, .bloom-card .reveal > * { position: absolute; }
+.bloom-card .reveal { position: static; margin: 0; }
+
+/* Move the card left so it keeps the same gap from the bigger plant.
+   865.3 = right edge of the saffron in the artboard */
+.bloom-card {
+  transform: translate(calc((1440px - 865.3px) * (1 - var(--plant-size))), -45px);   /* -45px = a bit higher */
+}
+
+.dot {
+  width: 17.5px;
+  height: 17.5px;
+  border-radius: 50%;
+}
+
+/* ---------- Blooming Now carousel ----------
+   One slide per flower variety. Each slide has two parts:
+   the plant (in .bslides-plants) and the text (in .bslides-text).
+   The shown one has "is-current". Going next, the old one travels
+   left until it disappears at the "wall" where the bushes start, and
+   the new one comes in from the arrow. Plant and text move together.
+
+   The plant box is scaled 1.3x, so its distances are the text
+   distances divided by 1.3 (that keeps them moving side by side). */
+.bslides-plants,
+.bslides-text { inset: 0; }
+.bslides-plants > *, .bslides-text > * { position: absolute; }
+
+/* The walls: content fades out on the left where the bushes begin,
+   and fades in on the right near the arrow. */
+.bslides-plants {
+  -webkit-mask-image: linear-gradient(to right, transparent 590px, #000 680px, #000 1180px, transparent 1240px);
+          mask-image: linear-gradient(to right, transparent 590px, #000 680px, #000 1180px, transparent 1240px);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+.bslides-text {
+  -webkit-mask-image: linear-gradient(to right, transparent 500px, #000 600px, #000 1370px, transparent 1430px);
+          mask-image: linear-gradient(to right, transparent 500px, #000 600px, #000 1370px, transparent 1430px);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+
+.bslide-plant,
+.bslide-text {
+  inset: 0;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.bslide-plant > *, .bslide-text > * { position: absolute; }
+.bslide-text .reveal { position: static; margin: 0; }
+
+/* Like a strip of slides: every slide is one "step" apart (820px for
+   the text, 820 / 1.3 = 631px for the plant). Pressing the arrow moves
+   the shown one and the next one by exactly one step, at the same speed,
+   so the next flower follows behind with the same gap. Nothing fades:
+   the walls (masks above) hide them off to the sides. */
+.bslide-plant:not(.is-current) { transform: translateX(631px); pointer-events: none; }   /* waiting on the right */
+.bslide-text:not(.is-current)  { transform: translateX(820px); pointer-events: none; }
+.bslide-plant.is-out { transform: translateX(-631px); }                                   /* gone to the left */
+.bslide-text.is-out  { transform: translateX(-820px); }
+
+/* The right half and the carousel layers cover the whole width, so they
+   let clicks pass through to the "See all flowers" button underneath.
+   Only the arrow and the shown plant (for the hover sway) catch the mouse. */
+.bloom-right, .bloom-plant, .bloom-card,
+.bslides-plants, .bslides-text,
+.bslide-plant, .bslide-text { pointer-events: none; }
+.next-arrow,
+.bslide-plant.is-current .bs-art { pointer-events: auto; }
+
+/* Text of the added slides (same spots and sizes as the saffron artboard) */
+.bs-title {
+  left: 912.9px;
+  top: 180px;
+  margin: 0;
+  white-space: nowrap;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  color: var(--ink);
+}
+.bs-name { font-size: 32px; font-weight: 500; }
+.bs-latin { margin-left: 8px; font-size: 22px; }
+.bs-dots { left: 916.3px; top: 224.5px; display: flex; gap: 12.4px; }
+.bs-desc {
+  left: 914.8px;
+  top: 250px;
+  width: 390px;
+  margin: 0;
+  font: 20px/24px "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  color: var(--ink);
+}
+.bs-art { cursor: grab; }                             /* hover it to make it sway */
+
+.next-arrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.next-arrow img { display: block; width: 100%; height: 100%; }
+.next-arrow:hover { transform: translateX(6px); }
+
+/* Grass and saffron sway with simple CSS animations */
+.grass-strip { inset: 0; pointer-events: none; }   /* clicks pass through to the text */
+.grass {
+  position: absolute;
+  transform-origin: 50% 100%;
+  animation: grass-sway 4s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.6s);    /* each clump out of step */
+}
+@keyframes grass-sway {
+  from { transform: skewX(-3deg); }
+  to   { transform: skewX(3deg); }
+}
+
+.saffron { transform-origin: 40% 100%; animation: saffron-sway 5s ease-in-out infinite alternate; }
+.saffron img { position: absolute; }
+.saffron-flowers {
+  transform-origin: 30% 100%;
+  animation: saffron-sway 3.4s ease-in-out infinite alternate-reverse;
+}
+@keyframes saffron-sway {
+  from { transform: rotate(-1.5deg); }
+  to   { transform: rotate(1.5deg); }
+}
+
+
+/* ---------- A Day at the Farm ---------- */
+.day {
+  height: calc(684px * var(--s));   /* Artboards 6 and 7 are 1440 x 684 */
+  background: var(--cream);
+  overflow: hidden;
+  touch-action: pan-y;              /* phones: sideways swipes go to the carousel */
+  cursor: grab;
+  user-select: none;
+}
+.day.dragging { cursor: grabbing; }
+
+.day-track { inset: 0; }
+.day-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 543px;                     /* every photo is the big size... */
+  height: 362px;                    /* ...and script.js scales it down */
+  object-fit: cover;                /* fills its box without stretching */
+  transform-origin: top left;
+  will-change: transform;           /* smooth movement on the graphics card */
+  pointer-events: none;
+}
+
+/* Text block, shrunk from its top left corner like the Blooming text */
+.day-text {
+  inset: 0;
+  transform: translateX(60px) scale(var(--bloom-size));   /* 60px right of the artboard */
+  transform-origin: 818px 136px;
+}
+
+
+/* ---------- Shop (Artboard 8) ---------- */
+.shop {
+  height: calc(684px * var(--s));
+  background: var(--cream);
+}
+/* Text block, shrunk from its top centre */
+.shop-text {
+  inset: 0;
+  transform: scale(var(--bloom-size));
+  transform-origin: 720px 131px;
+}
+.shop-item {
+  top: 351.7px;
+  width: 269.7px;
+  height: 269.7px;
+  border-radius: 10px;
+  background: #ecebe3;                 /* light grey placeholder */
+  opacity: 0;                          /* fades up after the text */
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease, background-color 0.3s ease;
+  transition-delay: calc(0.3s + var(--i) * 0.08s), calc(0.3s + var(--i) * 0.08s), 0s;
+}
+.shop.in-view .shop-item { opacity: 1; transform: none; }
+.shop-item:hover { background: #e3e2d8; }
+
+
+/* ---------- Footer (Artboard 9) ---------- */
+@font-face {
+  font-family: "Squid Boy";
+  src: local("SquidBoyRegular"), local("Squid Boy Regular"), local("Squid Boy");
+}
+.footer {
+  display: block;
+  height: calc(684px * var(--s));
+  background: var(--cream);
+  overflow: hidden;
+}
+
+/* Windmill frame from the export: 374.8 x 479.6 at (40.4, 208.3), nudged 40px right */
+.windmill {
+  left: 80.4px;
+  top: 208.3px;
+  width: 374.8px;
+  height: 479.6px;
+}
+.windmill img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.windmill-sails {
+  transform-origin: 183.9px 181.7px;    /* the hub */
+  will-change: transform;
+}
+/* Invisible circle around the sails that you hover or spin */
+.windmill-hit {
+  position: absolute;
+  left: -26.1px;            /* 183.9 - 210 */
+  top: -28.3px;             /* 181.7 - 210 */
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+.windmill-hit:active { cursor: grabbing; }
+
+/* Text columns: SF Pro, 23pt shrunk like the other sections */
+.foot-col {
+  top: 218.4px;                      /* headings on the Directions line */
+  font-family: "SF Pro", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(23px * var(--bloom-size));
+  line-height: 1.3;
+  letter-spacing: -0.013em;          /* tracking -13 */
+  color: var(--ink);
+}
+.foot-col h3 {
+  margin: 0 0 6px;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(34px * var(--bloom-size));
+  letter-spacing: 0;
+}
+.foot-col p { margin: 0; }
+.foot-col a {
+  display: block;
+  width: max-content;
+  color: inherit;
+  text-decoration: none;
+}
+.foot-col a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.foot-r { text-align: right; }
+.foot-r a { margin-left: auto; }     /* links line up on the right too */
+.foot-right {
+  right: calc(1440px - 1338.4px);   /* right edge lines up with the map */
+  text-align: right;
+}
+
+/* Google Map where the black box was */
+.foot-map {
+  left: 1003.4px;                    /* right edge stays at 1338.4 */
+  top: 317.4px;
+  width: 335px;
+  height: 210px;
+  border: 0;
+  border-radius: 10px;
+  background: #ecebe3;
+}
+.foot-copy {
+  right: calc(1440px - 1338.4px);    /* under the map, right aligned */
+  top: 540px;
+  margin: 0;
+  font-family: "SF Pro", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: #8a8a80;
+}
+
+/* Footer plants sway from the bottom of their stems */
+.foot-plant {
+  transform-origin: 50% 100%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Ground strip: 1680 x 144 from x -40, so it runs past both edges */
+.foot-ground {
+  left: -40px;
+  top: 560px;
+  width: 1680px;
+  height: 144px;
+  pointer-events: none;
+}
+
+
+/* For people who turn off animations in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover .btn-line { animation: none; }
+  .grass, .saffron, .saffron-flowers { animation: none; }
+}
+
+
+/* ==========================================================
+   EDIT MODE (editor.js, press E)
+   ========================================================== */
+.editing [data-edit] { cursor: move; }
+.editing .reveal .line img { transform: none; }   /* show all text while editing */
+
+.edit-outline {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  border: 2px dashed #e0457b;
+  pointer-events: none;           /* clicks go through to the element */
+}
+
+.edit-panel {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font: 12px/1.5 system-ui, sans-serif;
+  text-align: center;
+  flex-direction: column;
+}
+.editing .edit-panel { display: flex; }
+.edit-name { color: #f7b6cf; }

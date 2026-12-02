@@ -1,0 +1,384 @@
+/* ==========================================================
+   ABOUT PAGE
+   Only for about.html. Menu, footer, .section and .section-stage
+   come from style.css. Line reveals, logo intro and the menu
+   come from visit.css (this page uses the page-visit class too).
+   Numbers are artboard pixels (1440 wide), scaled with --s.
+   Heading and paragraph sizes match the Visit and Flowers heroes.
+   ========================================================== */
+
+/* Every text line on this page slides up when its section is in view
+   (the line boxes themselves are set up in visit.css) */
+.page-about .in-view .line > span { transform: none; }
+
+
+/* ---------- Shared titles and paragraphs ---------- */
+.ab-title {
+  left: 0;
+  width: 1440px;
+  margin: 0;
+  text-align: center;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(60px * var(--bloom-size));
+  line-height: 1.1;
+}
+.ab-para {
+  margin: 0;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(22.5px * var(--bloom-size));
+  line-height: 1.35;
+  letter-spacing: -0.013em;
+  white-space: nowrap;                /* line breaks are set by hand in the HTML */
+}
+/* each line a little later than the one above */
+.ab-para .line:nth-child(2) > span { transition-delay: 0.06s; }
+.ab-para .line:nth-child(3) > span { transition-delay: 0.12s; }
+.ab-para .line:nth-child(4) > span { transition-delay: 0.18s; }
+.ab-para .line:nth-child(5) > span { transition-delay: 0.24s; }
+.ab-para .line:nth-child(6) > span { transition-delay: 0.30s; }
+
+
+/* ---------- 1. Hero: full width photo, fading into the page on the left ---------- */
+.ab-hero {
+  height: calc(900px * var(--s));
+  overflow: hidden;
+}
+.ab-photo {
+  left: 300px;                        /* starts a bit in, the fade covers the gap */
+  top: 0;
+  width: 1140px;
+  height: 960px;                      /* taller than the section, room for the parallax */
+  object-fit: cover;
+  object-position: 15% 50%;           /* puts Mohammed in the middle of the part you can see */
+  will-change: transform;             /* about.js moves it slowly on scroll */
+}
+/* Page colour on the left melting into the photo, plus a soft fade at the bottom */
+.ab-fade {
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  background:
+    linear-gradient(90deg, var(--cream) 0%, var(--cream) 27%, rgba(255, 255, 248, 0.85) 38%, rgba(255, 255, 248, 0) 58%),
+    linear-gradient(180deg, rgba(255, 255, 248, 0) 82%, var(--cream) 100%);
+}
+
+.ab-heading {
+  left: 110px;
+  top: 330px;
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(60px * var(--bloom-size));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.ab-heading .line + .line > span { transition-delay: 0.1s; }
+.ab-intro { left: 112px; top: 446px; }   /* tucked right under the heading */
+
+.ab-credit {
+  right: 24px;
+  bottom: 150px;
+  font: 11px "SF Pro", -apple-system, Arial, sans-serif;
+  color: rgba(255, 255, 248, 0.9);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);   /* readable over the flowers */
+}
+
+
+/* ---------- 2. How it grew (drag the dot) ---------- */
+.ab-grow { height: calc(880px * var(--s)); }
+.ab-grow .ab-title { top: 150px; }
+
+.ab-hint {
+  left: 0;
+  width: 1440px;
+  top: 197px;
+  text-align: center;
+  font: 15px "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+  transition: opacity 0.6s ease;
+}
+.ab-grow.dragged .ab-hint { opacity: 0; }   /* hide the hint once you've tried it */
+
+/* The field the flowers grow in */
+.ab-field {
+  left: 120px;
+  top: 250px;
+  width: 1200px;
+  height: 360px;
+}
+.ab-flower {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 0 100%;                 /* grow up from the ground (left edge = centre of the flower) */
+  transform: scale(0);
+  transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+  pointer-events: none;
+}
+.ab-flower .ab-stem {
+  display: block;
+  position: relative;
+  left: -50%;                               /* centre the flower on its spot */
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: ab-sway 4s ease-in-out infinite alternate;   /* idle sway, like the home page */
+  animation-delay: var(--d);
+}
+/* Small bush hiding the bottom of each stem */
+.ab-flower .ab-bush {
+  position: absolute;
+  bottom: -6px;
+  transform: translateX(-50%);
+}
+.ab-flower.up { transform: scale(1); }
+@keyframes ab-sway {
+  from { transform: rotate(-1.8deg); }
+  to   { transform: rotate(1.8deg); }
+}
+
+/* The timeline: about.js draws a gently wavy line in an svg */
+.ab-track {
+  left: 260px;
+  top: 660px;
+  width: 920px;
+  height: 0;
+}
+.ab-line {
+  position: absolute;
+  left: 0;
+  top: -20px;
+  width: 920px;
+  height: 40px;
+  overflow: visible;
+}
+.ab-line path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.ab-line .ab-line-base { stroke: rgba(26, 26, 26, 0.22); }
+.ab-line .ab-line-ink  { stroke: var(--ink); }
+
+/* Stops + labels (made in about.js, placed on the line) */
+.ab-dot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -4.5px);
+  cursor: pointer;
+  font: 14.4px "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  color: #9a988c;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.ab-dot::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 1.3px solid rgba(26, 26, 26, 0.4);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.ab-dot.passed { color: var(--ink); }
+.ab-dot.passed::before { background: var(--ink); border-color: var(--ink); }
+
+/* The dot you drag: plain black circle */
+.ab-handle {
+  position: absolute;
+  z-index: 2;                               /* above the stops */
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: grab;
+  touch-action: none;                       /* so dragging on a phone doesn't scroll */
+  transition: transform 0.25s ease;
+}
+.ab-handle:hover { transform: scale(1.25); }
+.ab-grow.dragging .ab-handle { cursor: grabbing; transform: scale(1.4); }
+.ab-handle:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* Text for the current stop. about.js hides it, swaps it, shows it again. */
+.ab-stop-text {
+  left: 0;
+  width: 1440px;
+  top: 750px;
+  margin: 0;
+  text-align: center;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-size: calc(22.5px * var(--bloom-size));
+  line-height: 1.35;
+  letter-spacing: -0.013em;
+}
+.page-about .in-view .ab-stop-text.swap .line > span {
+  transform: translateY(105%);
+  transition-duration: 0.25s;
+}
+
+
+/* ---------- 3. The farm today (green band) ----------
+   Solid green in the middle, with the jagged edge strip on top
+   (flipped upside down) and at the bottom. */
+.ab-stats {
+  height: calc(300px * var(--s));
+  color: var(--cream);
+}
+.ab-edge-top,
+.ab-edge-bottom {
+  left: -85.8px;                            /* the strip is 1611.57 wide, centred on the page */
+  width: 1611.57px;
+  height: 70.63px;
+}
+.ab-edge-top    { top: 0; transform: scaleY(-1); }
+.ab-edge-bottom { top: 229.37px; }
+.ab-band {
+  left: 0;
+  top: 70px;
+  width: 1440px;
+  height: 160px;
+  background: var(--green);
+}
+.ab-stat {
+  top: 105px;                               /* same gap to the top and bottom edge */
+  width: 300px;
+  text-align: center;
+}
+/* The number. The "+" hangs off the right side, so the
+   number itself (and the label under it) stay centred. */
+.ab-stat b {
+  position: relative;
+  display: inline-block;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: 64px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;       /* numbers don't wobble while counting */
+}
+.ab-stat b.done[data-plus]::after {
+  content: "+";
+  position: absolute;
+  left: 100%;
+}
+.ab-stat span {
+  display: block;
+  margin-top: 4px;
+  font: 16px "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  opacity: 0.85;
+}
+/* ---------- 4. In the news: endless row of tall cards ---------- */
+.ab-media { height: calc(800px * var(--s)); }
+.ab-media .ab-title { top: 110px; }
+
+/* Full page width. The edges fade out (mask) and blur (the two .ab-edge layers). */
+.ab-media-window {
+  left: 0;
+  top: 200px;
+  width: 1440px;
+  height: 540px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 230px, #000 1210px, transparent 1440px);
+          mask-image: linear-gradient(90deg, transparent 0, #000 230px, #000 1210px, transparent 1440px);
+}
+.ab-edge {
+  position: absolute;
+  top: 0;
+  width: 260px;
+  height: 100%;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+}
+.ab-edge-left  { left: 0;  -webkit-mask-image: linear-gradient(90deg, #000, transparent); mask-image: linear-gradient(90deg, #000, transparent); }
+.ab-edge-right { right: 0; -webkit-mask-image: linear-gradient(270deg, #000, transparent); mask-image: linear-gradient(270deg, #000, transparent); }
+
+.ab-media-row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 24px;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  cursor: grab;
+  touch-action: pan-y;                      /* sideways swipes are ours, up/down still scrolls */
+}
+.ab-media-row.jump,
+.ab-media-row.dragging { transition: none; }
+.ab-media-row.dragging { cursor: grabbing; }
+
+.ab-card {
+  flex: none;
+  width: 300px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+.ab-card-img {
+  position: relative;
+  width: 300px;
+  height: 400px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ecebe3;
+}
+.ab-card-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;                     /* so dragging moves the row, not the picture */
+  transition: transform 0.6s ease;
+}
+.ab-card:hover .ab-card-img img { transform: scale(1.04); }
+/* No article photo saved yet: show the outlet name in the box instead */
+.ab-card-img.no-img img { display: none; }
+.ab-card-img.no-img::after {
+  content: attr(data-source);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Bethany", Georgia, serif;
+  font-size: 30px;
+  color: #9a988c;
+}
+.ab-card small {
+  display: block;
+  margin-top: 14px;
+  font: 13px "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+}
+.ab-card h3 {
+  margin: 4px 0 0;
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  font-weight: normal;
+  font-size: calc(22.5px * var(--bloom-size));
+  line-height: 1.3;
+  letter-spacing: -0.013em;
+}
+.ab-card:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Arrows (same files and hover as the Visit slider, turned black for the cream page) */
+.ab-prev { left: 60px;   top: 387px; z-index: 2; }
+.ab-next { left: 1351px; top: 387px; z-index: 2; }
+.ab-media .v-arrow img { filter: brightness(0); }
+
+
+/* ---------- Footer: pull it up closer to the last section ----------
+   It overlaps the empty bottom of the news section, so it's see-through
+   there and only its own links and pictures take clicks. */
+.page-about .footer {
+  margin-top: calc(-110px * var(--s));
+  background: transparent;
+  pointer-events: none;
+}
+.page-about .footer .section-stage > * { pointer-events: auto; }
