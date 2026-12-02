@@ -166,7 +166,8 @@ const MAX_PLANTS = 14;              // older ones fade away after this
 
 function plantAt(x) {
   const flower = FLOWER_LIBRARY[Math.floor(Math.random() * FLOWER_LIBRARY.length)];
-  const s = window.innerWidth / 1440;
+  // the patch's own scale (bigger on phones, see mobile.css), else the page scale
+  const s = parseFloat(getComputedStyle(patch).getPropertyValue("--s")) || window.innerWidth / 1440;
   const h = (150 + Math.random() * 70) * s;           // random height
   const w = h * flower.ratio;
   const stemX = flower.stemX ?? 0.5;

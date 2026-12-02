@@ -189,7 +189,39 @@ if (dayStage) {
 }
 
 
-/* 4. FOOTER ORDER on phones: Explore + Contact, Visit + Hours, then Directions */
+/* 4. FOOTER FLOWER PATCH (phones)
+   Instead of the windmill: grass from edge to edge. Tap it and one of
+   the farm's flowers grows up out of the bushes, then sways. */
+const footStage = document.querySelector(".footer .section-stage");
+if (footStage) {
+  const FOOT_ART = ["lavender1", "lavender7", "larkspur1", "larkspur6", "foxglove2", "foxglove3",
+    "yarrow1", "yarrow3", "dandelion2", "saffron1", "dill4", "lavender4"];
+  const patch = document.createElement("div");
+  patch.className = "m-foot-patch";
+  patch.setAttribute("role", "button");
+  patch.setAttribute("aria-label", "Tap to plant a flower");
+  patch.innerHTML = `<p class="m-foot-hint">Tap the grass to plant something</p><div class="m-foot-plants"></div>`;
+  footStage.appendChild(patch);
+  const layer = patch.querySelector(".m-foot-plants");
+  const grown = [];
+  patch.addEventListener("click", (e) => {
+    const box = patch.getBoundingClientRect();
+    const x = Math.max(16, Math.min(box.width - 16, e.clientX - box.left));
+    const plant = document.createElement("div");
+    plant.className = "m-foot-plant";
+    plant.style.left = x + "px";
+    plant.style.height = 170 + Math.random() * 60 + "px";          // about as tall as the windmill was
+    plant.style.animationDelay = (-Math.random() * 3).toFixed(1) + "s";
+    plant.innerHTML = `<img src="assets/lib/${FOOT_ART[Math.floor(Math.random() * FOOT_ART.length)]}.webp" alt="">`;
+    layer.appendChild(plant);
+    grown.push(plant);
+    if (grown.length > 10) grown.shift().remove();                  // keep it to 10 flowers
+    patch.classList.add("planted");
+  });
+}
+
+
+/* 5. FOOTER ORDER on phones: Explore + Contact, Visit + Hours, then Directions */
 const ORDER = { Explore: 1, Contact: 2, Visit: 3, Hours: 4, Directions: 5 };
 document.querySelectorAll(".foot-col").forEach((col) => {
   const h = col.querySelector("h3");
