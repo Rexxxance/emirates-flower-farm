@@ -9,7 +9,7 @@
    ========================================================== */
 
 /* Things mobile.js adds are hidden on desktop */
-.m-text, .m-bar, .m-menu, .m-strip, .m-strip-nav { display: none; }
+.m-text, .m-bar, .m-menu, .m-strip, .m-strip-nav, .m-bloom { display: none; }
 
 @media (max-width: 760px) {
 
@@ -252,7 +252,7 @@
   .bloom-left .btn { display: block; width: 162px !important; height: 40px !important; margin-top: 20px; }
   .bloom-right { display: none; }
   /* One grass patch in the middle; the flowers swipe along behind it */
-  .m-bloom { position: relative; margin-top: 14px; }
+  .m-bloom { display: block; position: relative; margin-top: 14px; }
   .m-bloom-track {
     margin: 0 -24px;
     padding: 0;

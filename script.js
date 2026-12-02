@@ -649,3 +649,18 @@ updateMenu();
 
 /* Parts 6 (footer windmill + plants) and the footer column gaps
    now live in footer.js, so the Visit page can use them too. */
+
+
+/* ----------------------------------------------------------
+   SCROLL TO A SECTION from another page's link
+   (e.g. the footer's "A Day at the Farm" opens index.html?to=day).
+   Waits for the logo intro to finish first.
+   ---------------------------------------------------------- */
+const goToSection = new URLSearchParams(location.search).get("to");
+if (goToSection && document.getElementById(goToSection)) {
+  const waitThenScroll = () => {
+    if (html.classList.contains("intro")) return setTimeout(waitThenScroll, 200);
+    setTimeout(() => lenis.scrollTo("#" + goToSection, { duration: 1.6 }), 400);
+  };
+  waitThenScroll();
+}
