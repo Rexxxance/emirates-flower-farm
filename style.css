@@ -28,7 +28,8 @@ html, body { overflow-x: clip; }
 body { font-variant-ligatures: none; font-feature-settings: "liga" 0; }
 @font-face {
   font-family: "SF Pro";
-  src: local("SFProDisplay-Regular"), local("SF Pro Display");
+  src: url("fonts/sf-pro-display.woff2") format("woff2"), local("SFProDisplay-Regular"), local("SF Pro Display");
+  font-display: swap;
 }
 
 html { background: var(--cream); }
