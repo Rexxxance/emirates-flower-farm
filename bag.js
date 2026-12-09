@@ -395,7 +395,7 @@ drawer.querySelector(".sh-done-close").addEventListener("click", closeBag);
 
 /* 7. DELIVERY MAP
    Leaflet draws the map (free, no key). The tiles come from
-   OpenStreetMap via CARTO, and Nominatim turns a pin into an
+   OpenStreetMap, and Nominatim turns a pin into an
    address (and a search into a pin). Leaflet only loads the
    first time someone picks delivery. */
 const mapBox = addressBox.querySelector(".sh-map");
@@ -426,8 +426,9 @@ function startMap() {
       maxBounds: [[22.4, 51.4], [26.4, 56.6]], zoomControl: false, attributionControl: true,
     });
     L.control.zoom({ position: "bottomright" }).addTo(map);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19,
+    // OpenStreetMap's own tiles: free, no key. bag.css tints them to match the site.
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap", maxZoom: 19,
     }).addTo(map);
     map.on("click", (e) => dropPin(e.latlng));
     setTimeout(() => map.invalidateSize(), 50);

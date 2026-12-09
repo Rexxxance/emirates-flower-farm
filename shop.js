@@ -20,14 +20,17 @@ PRODUCTS.forEach((p) => {
   card.setAttribute("role", "button");
   card.setAttribute("aria-label", p.name + ", view details");
   card.innerHTML = `
-    <span class="sh-card-img sh-ph">
+    <span class="sh-card-img sh-ph"></span>
+    <span class="sh-card-info">
+      <span class="sh-card-text">
+        <span class="sh-card-cat">${CAT_NAMES[p.cat]}</span>
+        <span class="sh-card-name">${p.name}</span>
+        <span class="sh-card-price">${p.perStem ? aed(p.price) + " a stem" : aed(p.price)}</span>
+      </span>
       <button class="sh-quick" type="button" aria-label="Add ${p.name} to bag">
-        <span class="sh-quick-add">${p.perStem ? "Add 5 stems" : "Add"}</span><span class="sh-quick-done">Added</span>
+        <span class="sh-quick-add">${p.perStem ? "Add 5" : "Add"}</span><span class="sh-quick-done">Added</span>
       </button>
-    </span>
-    <span class="sh-card-cat">${CAT_NAMES[p.cat]}</span>
-    <span class="sh-card-name">${p.name}</span>
-    <span class="sh-card-price">${p.perStem ? aed(p.price) + " a stem" : aed(p.price)}</span>`;
+    </span>`;
 
   // Click the card: open the popup. Click "Add": straight in the bag, no popup.
   card.addEventListener("click", (e) => {

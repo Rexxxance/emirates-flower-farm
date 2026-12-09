@@ -390,6 +390,8 @@
 }
 .sh-map.bad { border-color: #c0392b; }
 .sh-map-hint { margin: calc(6px * var(--s)) 0 calc(14px * var(--s)); font-size: calc(13px * var(--s)); color: #9a988c; }
+/* Soften the map colours so it sits with the cream site */
+.sh-map .leaflet-tile-pane { filter: grayscale(0.85) sepia(0.15) contrast(0.95) brightness(1.04); }
 .sh-map .leaflet-control-attribution { font-size: 9px; background: rgba(255, 255, 248, 0.8); }
 .sh-map .leaflet-control-zoom a { color: var(--ink); background: var(--cream); }
 
