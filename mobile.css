@@ -596,7 +596,7 @@
   .sh-grid-wrap { --s: 1; padding: 22px 18px 50px; }
   .sh-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
   .sh-card-img { height: auto; aspect-ratio: 3 / 4; }
-  .sh-card-add { opacity: 1; transform: none; }   /* no hover on phones, so always show it */
+  .sh-quick { --s: 1; padding: 7px 13px; font-size: 12.5px; }
   .sh-card-name { font-size: 15px; }
   .sh-card-price { font-size: 14px; }
   .sh-modal { --s: 0.92; }
@@ -605,5 +605,6 @@
   .sh-modal-info { padding: 20px 8px 8px; }
   .sh-modal-name { font-size: 32px; }
   .sh-bag { --s: 0.92; width: 100%; }
-  .sh-view-checkout input:not([type="radio"]), .sh-view-checkout textarea { font-size: 16px; }
+  .sh-view-checkout input:not([type="radio"]), .sh-view-checkout textarea,
+  .sh-view-pay input:not([type="radio"]) { font-size: 16px; }   /* 16px stops iPhones zooming in */
 }

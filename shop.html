@@ -6,10 +6,11 @@
   <title>Shop | Emirates Flower Farm</title>
   <!-- Tab icon: the green flower -->
   <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="style.css?v=12021412">   <!-- shared styles (menu, sections, footer) -->
-  <link rel="stylesheet" href="visit.css?v=12021412">   <!-- inner page basics: menu, intro, line reveals -->
-  <link rel="stylesheet" href="shop.css?v=12021412">    <!-- styles only for this page -->
-  <link rel="stylesheet" href="mobile.css?v=12021412">  <!-- phone layout, only kicks in under 760px -->
+  <link rel="stylesheet" href="style.css?v=12100200">   <!-- shared styles (menu, sections, footer) -->
+  <link rel="stylesheet" href="visit.css?v=12100200">   <!-- inner page basics: menu, intro, line reveals -->
+  <link rel="stylesheet" href="shop.css?v=12100200">    <!-- styles only for this page -->
+  <link rel="stylesheet" href="bag.css?v=12100200">    <!-- bag drawer, checkout, payment -->
+  <link rel="stylesheet" href="mobile.css?v=12100200">  <!-- phone layout, only kicks in under 760px -->
 
   <!-- Opened or reloaded directly: play the logo intro.
        Came here from another page of the site: just fade in. -->
@@ -238,100 +239,6 @@
   </div>
 
 
-  <!-- ============ BAG ============
-       Slides in from the right when you click the bag in the menu,
-       or after adding something. Three views inside:
-       the bag, the checkout form, and "Order placed". -->
-  <div class="sh-bag-shade" hidden></div>
-  <aside class="sh-bag" aria-label="Your bag" aria-hidden="true">
-    <div class="sh-bag-head">
-      <h2 class="sh-bag-title">Your bag</h2>
-      <button class="sh-close sh-bag-close" aria-label="Close bag"></button>
-    </div>
-
-    <!-- 1. Items -->
-    <div class="sh-view sh-view-bag active">
-      <div class="sh-bag-items" data-lenis-prevent></div>
-      <p class="sh-bag-empty">Your bag is empty. Go pick something.</p>
-      <div class="sh-bag-foot">
-        <p class="sh-row"><span>Subtotal</span><span class="sh-subtotal">AED 0</span></p>
-        <button class="sh-btn sh-to-checkout">Checkout</button>
-      </div>
-    </div>
-
-    <!-- 2. Checkout details (then 3. payment) -->
-    <form class="sh-view sh-view-checkout" data-lenis-prevent novalidate>
-      <label>Full name<input name="name" required autocomplete="name"></label>
-      <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
-      <label>Email<input name="email" type="email" required autocomplete="email"></label>
-
-      <fieldset class="sh-get">
-        <legend>How do you want it?</legend>
-        <label class="sh-radio"><input type="radio" name="get" value="pickup" checked> Pick up at the farm <span>Free</span></label>
-        <label class="sh-radio"><input type="radio" name="get" value="delivery"> Delivery in the UAE <span>AED 25</span></label>
-      </fieldset>
-      <label class="sh-address" hidden>Address<textarea name="address" rows="2" autocomplete="street-address"></textarea></label>
-
-      <p class="sh-error" hidden>Fill in the highlighted fields.</p>
-
-      <div class="sh-bag-foot">
-        <p class="sh-row"><span>Subtotal</span><span class="sh-subtotal">AED 0</span></p>
-        <p class="sh-row"><span>Delivery</span><span class="sh-delivery">Free</span></p>
-        <p class="sh-row sh-total"><span>Total</span><span class="sh-total-num">AED 0</span></p>
-        <button class="sh-btn" type="submit">Continue to payment</button>
-        <button class="sh-back" type="button">Back to bag</button>
-      </div>
-    </form>
-
-    <!-- 3. Payment gateway (test mode: no real money moves, see shop.js part 6) -->
-    <form class="sh-view sh-view-pay" data-lenis-prevent novalidate>
-      <p class="sh-test">Test mode</p>
-      <div class="sh-methods" role="radiogroup" aria-label="Pay with">
-        <label class="sh-method"><input type="radio" name="method" value="card" checked><span>Card</span></label>
-        <label class="sh-method"><input type="radio" name="method" value="applepay"><span>Apple Pay</span></label>
-        <label class="sh-method"><input type="radio" name="method" value="tabby"><span>Pay in 4</span></label>
-      </div>
-
-      <!-- Card -->
-      <div class="sh-pay-panel" data-for="card">
-        <label>Card number<input name="card" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="19"></label>
-        <div class="sh-pay-two">
-          <label>Expiry<input name="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"></label>
-          <label>CVC<input name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"></label>
-        </div>
-        <label>Name on card<input name="cardname" autocomplete="cc-name"></label>
-        <p class="sh-pay-hint">Test cards: 4242 4242 4242 4242 works, 4000 0000 0000 0002 gets declined. Any future date, any CVC.</p>
-      </div>
-
-      <!-- Apple Pay -->
-      <div class="sh-pay-panel" data-for="applepay" hidden>
-        <p class="sh-pay-hint">You'll confirm with Face ID or Touch ID on your device.</p>
-      </div>
-
-      <!-- Pay in 4 (like Tabby / Tamara in the UAE) -->
-      <div class="sh-pay-panel" data-for="tabby" hidden>
-        <p class="sh-row"><span>Today</span><span class="sh-split"></span></p>
-        <p class="sh-pay-hint">Then the same amount every 2 weeks, 3 more times. No interest.</p>
-      </div>
-
-      <p class="sh-error" hidden></p>
-
-      <div class="sh-bag-foot">
-        <p class="sh-row sh-total"><span>To pay</span><span class="sh-total-num">AED 0</span></p>
-        <button class="sh-btn sh-pay-btn" type="submit">Pay</button>
-        <button class="sh-back" type="button">Back to details</button>
-        <p class="sh-secure">Secured by EFM Pay. Your card details never touch our server.</p>
-      </div>
-    </form>
-
-    <!-- 4. Done -->
-    <div class="sh-view sh-view-done">
-      <p class="sh-done-title">Order placed</p>
-      <p class="sh-done-text"></p>
-      <button class="sh-btn sh-done-close">Keep browsing</button>
-      <a class="sh-back sh-admin-link" href="admin.html?tab=orders">See this order in the farm's dashboard</a>
-    </div>
-  </aside>
 
 
   <!-- ============ FOOTER (same as the home page) ============ -->
@@ -401,15 +308,17 @@
   </footer>
 
 
-  <script src="libs/lenis.min.js?v=12021412"></script>
-  <script src="page.js?v=12021412"></script>      <!-- shared: scale, scroll, intro, reveals -->
-  <script src="store.js?v=12100100"></script>     <!-- the demo back end: saves orders -->
-  <script src="shop.js?v=12100100"></script>      <!-- this page: products, popup, bag, checkout -->
-  <script src="footer.js?v=12021412"></script>
+  <script src="libs/lenis.min.js?v=12100200"></script>
+  <script src="page.js?v=12100200"></script>      <!-- shared: scale, scroll, intro, reveals -->
+  <script src="products.js?v=12100200"></script>
+  <script src="store.js?v=12100200"></script>     <!-- the demo back end: saves orders -->
+  <script src="bag.js?v=12100200"></script>       <!-- bag, checkout, payment, delivery map -->
+  <script src="shop.js?v=12100200"></script>      <!-- this page: products, popup, bag, checkout -->
+  <script src="footer.js?v=12100200"></script>
   <!-- Fade between pages -->
-  <script src="transition.js?v=12021412"></script>
+  <script src="transition.js?v=12100200"></script>
   <!-- Hover the logo to replay the writing -->
-  <script src="logo.js?v=12021412"></script>
-  <script src="mobile.js?v=12021412"></script>     <!-- phone menu, live text, swipe strips -->
+  <script src="logo.js?v=12100200"></script>
+  <script src="mobile.js?v=12100200"></script>     <!-- phone menu, live text, swipe strips -->
 </body>
 </html>

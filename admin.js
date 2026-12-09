@@ -170,7 +170,9 @@ function openRecord(id) {
        ["Transaction", r.payment.txn]];
   detail.querySelector(".ad-fields").innerHTML = fields
     .filter((f) => f[1])
-    .map((f) => `<div><dt>${f[0]}</dt><dd>${esc(f[1]).replace(/\n/g, "<br>")}</dd></div>`).join("");
+    .map((f) => `<div><dt>${f[0]}</dt><dd>${esc(f[1]).replace(/\n/g, "<br>")}</dd></div>`).join("")
+    // Delivery pin from the checkout map: open it in Google Maps for the driver
+    + (r.location ? `<div><dt>Map pin</dt><dd><a href="https://www.google.com/maps?q=${r.location.lat},${r.location.lng}" target="_blank" rel="noopener">${r.location.lat}, ${r.location.lng}</a></dd></div>` : "");
 
   const subject = tab === "inquiries" ? "Your inquiry to Emirates Flower Farm" : "Your order " + r.id;
   detail.querySelector(".ad-reply").href = `mailto:${r.email}?subject=${encodeURIComponent(subject)}`;

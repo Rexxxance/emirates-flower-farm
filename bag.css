@@ -1,0 +1,420 @@
+/* ==========================================================
+   Emirates Flower Farm: Bag, checkout and payment
+   Loaded on every page, so the bag opens wherever you are.
+   ========================================================== */
+
+.sh-ph { background: #ecebe3; }   /* grey placeholder for product photos */
+
+/* ---------- Shared bits: buttons, close X ---------- */
+.sh-btn {
+  display: block;
+  width: 100%;
+  padding: calc(14px * var(--s)) 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  cursor: pointer;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.sh-btn:hover { transform: scale(1.02); }
+.sh-btn:active { transform: scale(0.98); }
+
+/* X made of two lines */
+.sh-close {
+  position: relative;
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sh-close::before,
+.sh-close::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  top: 50%;
+  width: 70%;
+  height: 1.5px;
+  background: var(--ink);
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+.sh-close::after { transform: rotate(-45deg); }
+.sh-close:hover::before { transform: rotate(135deg); }
+.sh-close:hover::after { transform: rotate(45deg); }
+
+
+/* Quantity stepper: − 1 + */
+.sh-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(26, 26, 26, 0.25);
+  border-radius: 99px;
+}
+.sh-qty button {
+  width: calc(34px * var(--s));
+  height: calc(34px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(17px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.sh-qty button:disabled { opacity: 0.25; cursor: default; }
+.sh-qty span {
+  min-width: calc(26px * var(--s));
+  text-align: center;
+  font: calc(15px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bag drawer ---------- */
+.sh-bag-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background: rgba(26, 26, 26, 0.3);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.sh-bag-shade[hidden] { display: none; }
+.sh-bag-shade.open { opacity: 1; }
+
+.sh-bag {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  width: max(calc(460px * var(--s)), 340px);
+  height: 100%;
+  padding: calc(34px * var(--s)) calc(34px * var(--s)) calc(28px * var(--s));
+  box-sizing: border-box;
+  background: var(--cream);
+  font-family: "SF Pro", -apple-system, Arial, sans-serif;
+  letter-spacing: -0.013em;
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sh-bag.open { transform: none; }
+
+.sh-bag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: calc(18px * var(--s));
+  border-bottom: 1px solid rgba(26, 26, 26, 0.15);
+}
+.sh-bag-title {
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-weight: normal;
+  font-size: calc(34px * var(--s));
+}
+
+/* Only the active view shows */
+.sh-view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+.sh-view.active { display: flex; }
+
+.sh-bag-items { flex: 1; overflow-y: auto; }
+.sh-bag-empty { margin: calc(24px * var(--s)) 0; color: #9a988c; font-size: calc(16px * var(--s)); }
+.sh-bag.has-items .sh-bag-empty { display: none; }
+.sh-bag:not(.has-items) .sh-to-checkout { opacity: 0.3; pointer-events: none; }
+
+/* One row per item */
+.sh-item {
+  display: grid;
+  grid-template-columns: calc(70px * var(--s)) 1fr auto;
+  gap: calc(16px * var(--s));
+  align-items: center;
+  padding: calc(16px * var(--s)) 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+  font-size: calc(15px * var(--s));
+}
+.sh-item-img { height: calc(86px * var(--s)); border-radius: calc(6px * var(--s)); }
+.sh-item-name { margin: 0 0 calc(8px * var(--s)); font-size: calc(16px * var(--s)); }
+.sh-item-price { text-align: right; }
+.sh-item-remove {
+  display: block;
+  margin-top: calc(8px * var(--s));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sh-item .sh-qty button { width: calc(28px * var(--s)); height: calc(28px * var(--s)); }
+
+.sh-bag-foot { padding-top: calc(18px * var(--s)); }
+.sh-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 calc(10px * var(--s));
+  font-size: calc(16px * var(--s));
+}
+.sh-total { font-size: calc(19px * var(--s)); }
+.sh-bag-foot .sh-btn { margin-top: calc(14px * var(--s)); }
+
+/* Checkout form */
+.sh-view-checkout { overflow-y: auto; padding-top: calc(18px * var(--s)); }
+.sh-view-checkout label {
+  display: block;
+  margin-bottom: calc(14px * var(--s));
+  font-size: calc(13px * var(--s));
+  color: #9a988c;
+}
+.sh-view-checkout input:not([type="radio"]),
+.sh-view-checkout textarea {
+  display: block;
+  width: 100%;
+  margin-top: calc(4px * var(--s));
+  padding: calc(8px * var(--s)) 0;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.25);
+  background: none;
+  outline: none;
+  resize: none;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  transition: border-color 0.3s ease;
+}
+.sh-view-checkout input:focus,
+.sh-view-checkout textarea:focus { border-bottom-color: var(--ink); }
+.sh-view-checkout .bad { border-bottom-color: #c0392b !important; }
+.sh-get { margin: calc(6px * var(--s)) 0 calc(14px * var(--s)); padding: 0; border: 0; }
+.sh-get legend { margin-bottom: calc(8px * var(--s)); font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-view-checkout .sh-radio {
+  display: flex;
+  align-items: center;
+  gap: calc(10px * var(--s));
+  margin-bottom: calc(8px * var(--s));
+  font-size: calc(16px * var(--s));
+  color: var(--ink);
+  cursor: pointer;
+}
+.sh-radio span { margin-left: auto; color: #9a988c; }
+.sh-radio input { accent-color: var(--ink); }
+.sh-pay-note { margin: 0; font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-error { margin: calc(8px * var(--s)) 0 0; font-size: calc(13px * var(--s)); color: #c0392b; }
+.sh-view-checkout .sh-bag-foot { margin-top: auto; }
+.sh-back {
+  display: block;
+  margin: calc(12px * var(--s)) auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: calc(14px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: #9a988c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Order placed */
+.sh-view-done { justify-content: center; text-align: center; }
+.sh-done-title {
+  margin: 0;
+  font-family: "Bethany", Georgia, serif;
+  font-size: calc(44px * var(--s));
+}
+.sh-done-text {
+  margin: calc(12px * var(--s)) 0 calc(28px * var(--s));
+  font-size: calc(16px * var(--s));
+  line-height: 1.45;
+  color: #555;
+}
+
+/* Number on the bag icon in the menu */
+.sh-count {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--cream);
+  font: 10.5px/17px "SF Pro", -apple-system, Arial, sans-serif;
+  text-align: center;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sh-count.show { transform: scale(1); }
+.sh-count.bump { animation: sh-bump 0.4s ease; }
+@keyframes sh-bump { 50% { transform: scale(1.35); } }
+
+
+/* ---------- Payment gateway (test mode) ---------- */
+.sh-view-pay { overflow-y: auto; padding-top: calc(18px * var(--s)); }
+.sh-view-pay label {
+  display: block;
+  margin-bottom: calc(14px * var(--s));
+  font-size: calc(13px * var(--s));
+  color: #9a988c;
+}
+.sh-view-pay input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  margin-top: calc(4px * var(--s));
+  padding: calc(8px * var(--s)) 0;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.25);
+  background: none;
+  outline: none;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  transition: border-color 0.3s ease;
+}
+.sh-view-pay input:focus { border-bottom-color: var(--ink); }
+.sh-view-pay .bad { border-bottom-color: #c0392b !important; }
+
+/* Little "Test mode" tag, like Stripe shows */
+.sh-test {
+  align-self: flex-start;
+  margin: 0 0 calc(16px * var(--s));
+  padding: calc(3px * var(--s)) calc(10px * var(--s));
+  border-radius: 99px;
+  background: #f3e6c4;
+  color: #7a5a12;
+  font-size: calc(12px * var(--s));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Card / Apple Pay / Pay in 4 */
+.sh-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(8px * var(--s));
+  margin-bottom: calc(20px * var(--s));
+}
+.sh-view-pay .sh-method { margin: 0; color: var(--ink); cursor: pointer; }
+.sh-method input { position: absolute; opacity: 0; pointer-events: none; }
+.sh-method span {
+  display: block;
+  padding: calc(12px * var(--s)) 0;
+  border: 1px solid rgba(26, 26, 26, 0.2);
+  border-radius: calc(8px * var(--s));
+  text-align: center;
+  font-size: calc(14px * var(--s));
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.sh-method:hover span { border-color: var(--ink); }
+.sh-method input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.sh-method input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.sh-pay-panel[hidden] { display: none; }
+.sh-pay-two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16px * var(--s)); }
+.sh-pay-hint { margin: 0 0 calc(8px * var(--s)); font-size: calc(13px * var(--s)); line-height: 1.45; color: #9a988c; }
+.sh-view-pay .sh-bag-foot { margin-top: auto; }
+.sh-secure { margin: calc(14px * var(--s)) 0 0; text-align: center; font-size: calc(12px * var(--s)); color: #9a988c; }
+.sh-secure::before { content: "\1F512  "; }
+
+/* Button while "talking to the bank": a sweeping bar, no fades */
+.sh-pay-btn.busy { position: relative; overflow: hidden; pointer-events: none; }
+.sh-pay-btn.busy::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 3px;
+  background: var(--cream);
+  animation: sh-sweep 0.9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes sh-sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+.sh-admin-link { margin-top: calc(18px * var(--s)); }
+
+
+/* ---------- Delivery map (pin drop) ---------- */
+.sh-address { margin-bottom: calc(6px * var(--s)); }
+.sh-label { margin: 0 0 calc(8px * var(--s)); font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-map-search { display: flex; gap: calc(8px * var(--s)); align-items: flex-end; }
+.sh-map-search input { flex: 1; margin-top: 0 !important; }
+.sh-locate {
+  flex: none;
+  padding: calc(7px * var(--s)) calc(12px * var(--s));
+  border: 1px solid rgba(26, 26, 26, 0.25);
+  border-radius: 99px;
+  background: none;
+  cursor: pointer;
+  font: calc(13px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  transition: border-color 0.15s ease;
+}
+.sh-locate:hover { border-color: var(--ink); }
+.sh-map-results {
+  margin: calc(6px * var(--s)) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgba(26, 26, 26, 0.15);
+  border-radius: calc(8px * var(--s));
+  overflow: hidden;
+}
+.sh-map-results button {
+  display: block;
+  width: 100%;
+  padding: calc(9px * var(--s)) calc(12px * var(--s));
+  border: 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: calc(14px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+}
+.sh-map-results button:hover { background: #f3f1e6; }
+.sh-map-results .sh-none { padding: calc(9px * var(--s)) calc(12px * var(--s)); font-size: calc(14px * var(--s)); color: #9a988c; }
+.sh-map {
+  height: max(calc(190px * var(--s)), 170px);
+  margin-top: calc(12px * var(--s));
+  border: 1px solid rgba(26, 26, 26, 0.15);
+  border-radius: calc(10px * var(--s));
+  background: #f3f1e6;
+  cursor: crosshair;
+  z-index: 0;
+}
+.sh-map.bad { border-color: #c0392b; }
+.sh-map-hint { margin: calc(6px * var(--s)) 0 calc(14px * var(--s)); font-size: calc(13px * var(--s)); color: #9a988c; }
+.sh-map .leaflet-control-attribution { font-size: 9px; background: rgba(255, 255, 248, 0.8); }
+.sh-map .leaflet-control-zoom a { color: var(--ink); background: var(--cream); }
+
+/* The pin: an ink drop with a lavender dot, it lands with a little bounce */
+.sh-pin { background: none; border: 0; }
+.sh-pin span {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--ink);
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.sh-pin span::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b9a7e6;
+}
+.sh-pin.drop span { animation: sh-drop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes sh-drop { from { transform: translateY(-26px) rotate(-45deg); } to { transform: rotate(-45deg); } }
