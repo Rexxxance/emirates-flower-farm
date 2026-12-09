@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Farm Dashboard | Emirates Flower Farm</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="admin.css?v=12100100">
+</head>
+<body>
+
+  <!-- ============ 1. STAFF LOGIN ============
+       Demo only: the password sits in admin.js, so it's not real security.
+       A real back end would check the login on the server. -->
+  <section class="ad-login">
+    <form class="ad-login-box" novalidate>
+      <p class="ad-kicker">Emirates Flower Farm</p>
+      <h1>Farm dashboard</h1>
+      <label>Staff password<input type="password" name="pw" autocomplete="current-password" autofocus></label>
+      <p class="ad-login-err" hidden>That's not it. Try again.</p>
+      <button class="ad-btn" type="submit">Log in</button>
+      <p class="ad-hint">Demo password: <b>lavender</b></p>
+      <a class="ad-back" href="index.html">Back to the website</a>
+    </form>
+  </section>
+
+
+  <!-- ============ 2. DASHBOARD ============ -->
+  <main class="ad" hidden>
+
+    <header class="ad-head">
+      <div>
+        <p class="ad-kicker">Emirates Flower Farm</p>
+        <h1>Farm dashboard</h1>
+      </div>
+      <div class="ad-head-right">
+        <a href="index.html">View website</a>
+        <button class="ad-logout" type="button">Log out</button>
+      </div>
+    </header>
+
+    <!-- Numbers at a glance (admin.js fills them) -->
+    <div class="ad-stats">
+      <div class="ad-stat"><p class="ad-stat-num" data-stat="newInq">0</p><p>New inquiries</p></div>
+      <div class="ad-stat"><p class="ad-stat-num" data-stat="inq">0</p><p>All inquiries</p></div>
+      <div class="ad-stat"><p class="ad-stat-num" data-stat="orders">0</p><p>Paid orders</p></div>
+      <div class="ad-stat"><p class="ad-stat-num" data-stat="revenue">AED 0</p><p>Revenue</p></div>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="ad-tabs" role="tablist">
+      <button class="ad-tab active" data-tab="inquiries" role="tab">Inquiries</button>
+      <button class="ad-tab" data-tab="orders" role="tab">Orders</button>
+      <button class="ad-tab" data-tab="data" role="tab">How the data works</button>
+    </nav>
+
+    <!-- Inquiries + Orders share one table, admin.js swaps the columns -->
+    <section class="ad-panel ad-panel-table">
+      <div class="ad-tools">
+        <input class="ad-search" type="search" placeholder="Search name, email, id">
+        <select class="ad-filter"></select>
+        <span class="ad-spacer"></span>
+        <button class="ad-small" data-do="sample" type="button">Add sample data</button>
+        <button class="ad-small" data-do="csv" type="button">Export CSV</button>
+        <button class="ad-small ad-danger" data-do="clear" type="button">Clear all</button>
+      </div>
+      <div class="ad-table-wrap">
+        <table class="ad-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+        <p class="ad-empty" hidden>Nothing here yet. Send an inquiry or buy something in the shop, or add sample data.</p>
+      </div>
+    </section>
+
+    <!-- How the data works: for the presentation -->
+    <section class="ad-panel ad-panel-data" hidden>
+
+      <h2>From the website to this dashboard</h2>
+      <div class="ad-flow">
+        <div class="ad-node"><b>1. Visitor</b><span>fills the Inquire form or pays in the Shop</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>2. Check</b><span>inquire.js / shop.js check every field in the browser</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>3. API</b><span>store.js adds an id, time and status (a real site: POST /api/inquiries)</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>4. Database</b><span>one row in the inquiries or orders table</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>5. Staff</b><span>see it here, reply, change its status</span></div>
+      </div>
+
+      <h2>Payments</h2>
+      <div class="ad-flow">
+        <div class="ad-node"><b>Checkout</b><span>name, phone, pickup or delivery</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>Gateway</b><span>card goes straight to the payment company (Stripe, Telr, Network International)</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>Bank</b><span>approves or declines</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>Webhook</b><span>gateway tells our server "paid" + a transaction id</span></div>
+        <div class="ad-arrow"></div>
+        <div class="ad-node"><b>Order saved</b><span>status: paid, only the last 4 digits kept</span></div>
+      </div>
+      <p class="ad-note">The farm never stores full card numbers or CVCs. That's the rule (PCI DSS) every shop follows, and it's why the gateway handles the card, not us.</p>
+
+      <div class="ad-schemas">
+        <div>
+          <h2>Table: inquiries</h2>
+          <table class="ad-schema">
+            <tr><th>Field</th><th>Type</th><th>Example</th></tr>
+            <tr><td>id</td><td>text, key</td><td>INQ-7K2P</td></tr>
+            <tr><td>created</td><td>date + time</td><td>2026-12-10 09:14</td></tr>
+            <tr><td>status</td><td>new / replied / booked / closed</td><td>new</td></tr>
+            <tr><td>name</td><td>text</td><td>Aisha Rahman</td></tr>
+            <tr><td>who</td><td>myself / business</td><td>business</td></tr>
+            <tr><td>company</td><td>text</td><td>Bloom &amp; Co</td></tr>
+            <tr><td>topic</td><td>wholesale / event / seeds / shoot / group / other</td><td>event</td></tr>
+            <tr><td>date</td><td>date</td><td>2027-02-14</td></tr>
+            <tr><td>budget</td><td>range</td><td>5000-20000</td></tr>
+            <tr><td>email</td><td>text</td><td>aisha@bloomco.ae</td></tr>
+            <tr><td>phone</td><td>text</td><td>+971 50 123 4567</td></tr>
+            <tr><td>details</td><td>long text</td><td>Lavender arch for 120 guests</td></tr>
+            <tr><td>consent</td><td>yes / no</td><td>yes</td></tr>
+          </table>
+        </div>
+        <div>
+          <h2>Table: orders</h2>
+          <table class="ad-schema">
+            <tr><th>Field</th><th>Type</th><th>Example</th></tr>
+            <tr><td>id</td><td>text, key</td><td>EFM-4821</td></tr>
+            <tr><td>created</td><td>date + time</td><td>2026-12-10 11:02</td></tr>
+            <tr><td>status</td><td>paid / packed / delivered / refunded</td><td>paid</td></tr>
+            <tr><td>name, email, phone</td><td>text</td><td>Omar Saeed</td></tr>
+            <tr><td>fulfilment</td><td>pickup / delivery</td><td>delivery</td></tr>
+            <tr><td>address</td><td>text</td><td>Villa 12, Al Barsha</td></tr>
+            <tr><td>items</td><td>list of product, qty, price</td><td>Farm mix bouquet x1</td></tr>
+            <tr><td>subtotal, delivery, total</td><td>money (AED)</td><td>110</td></tr>
+            <tr><td>payment.method</td><td>card / applepay / tabby</td><td>card</td></tr>
+            <tr><td>payment.last4</td><td>4 digits</td><td>4242</td></tr>
+            <tr><td>payment.txn</td><td>gateway's transaction id</td><td>txn_8f2k1m</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <h2>The latest record, exactly as it's stored</h2>
+      <pre class="ad-json">Nothing saved yet.</pre>
+
+      <p class="ad-note">This demo keeps the "database" in your browser (localStorage), because GitHub Pages can only host files. To make it live for real, store.js would send each record to a hosted database like Supabase or Firebase instead. The forms and this dashboard stay the same.</p>
+    </section>
+
+  </main>
+
+
+  <!-- ============ 3. ONE RECORD, OPENED ============ -->
+  <div class="ad-shade" hidden></div>
+  <aside class="ad-detail" aria-hidden="true">
+    <div class="ad-detail-head">
+      <h2 class="ad-detail-title"></h2>
+      <button class="ad-close" type="button" aria-label="Close"></button>
+    </div>
+    <label class="ad-status-label">Status<select class="ad-status"></select></label>
+    <dl class="ad-fields"></dl>
+    <div class="ad-detail-actions">
+      <a class="ad-btn ad-reply" href="#">Reply by email</a>
+      <button class="ad-small ad-danger ad-delete" type="button">Delete</button>
+    </div>
+  </aside>
+
+
+  <script src="store.js?v=12100100"></script>   <!-- the demo back end (database) -->
+  <script src="admin.js?v=12100100"></script>   <!-- this page -->
+</body>
+</html>

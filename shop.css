@@ -481,3 +481,87 @@
 .sh-count.show { transform: scale(1); }
 .sh-count.bump { animation: sh-bump 0.4s ease; }
 @keyframes sh-bump { 50% { transform: scale(1.35); } }
+
+
+/* ---------- Payment gateway (test mode) ---------- */
+.sh-view-pay { overflow-y: auto; padding-top: calc(18px * var(--s)); }
+.sh-view-pay label {
+  display: block;
+  margin-bottom: calc(14px * var(--s));
+  font-size: calc(13px * var(--s));
+  color: #9a988c;
+}
+.sh-view-pay input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  margin-top: calc(4px * var(--s));
+  padding: calc(8px * var(--s)) 0;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.25);
+  background: none;
+  outline: none;
+  font: calc(16px * var(--s)) "SF Pro", -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  transition: border-color 0.3s ease;
+}
+.sh-view-pay input:focus { border-bottom-color: var(--ink); }
+.sh-view-pay .bad { border-bottom-color: #c0392b !important; }
+
+/* Little "Test mode" tag, like Stripe shows */
+.sh-test {
+  align-self: flex-start;
+  margin: 0 0 calc(16px * var(--s));
+  padding: calc(3px * var(--s)) calc(10px * var(--s));
+  border-radius: 99px;
+  background: #f3e6c4;
+  color: #7a5a12;
+  font-size: calc(12px * var(--s));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Card / Apple Pay / Pay in 4 */
+.sh-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(8px * var(--s));
+  margin-bottom: calc(20px * var(--s));
+}
+.sh-view-pay .sh-method { margin: 0; color: var(--ink); cursor: pointer; }
+.sh-method input { position: absolute; opacity: 0; pointer-events: none; }
+.sh-method span {
+  display: block;
+  padding: calc(12px * var(--s)) 0;
+  border: 1px solid rgba(26, 26, 26, 0.2);
+  border-radius: calc(8px * var(--s));
+  text-align: center;
+  font-size: calc(14px * var(--s));
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.sh-method:hover span { border-color: var(--ink); }
+.sh-method input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+.sh-method input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.sh-pay-panel[hidden] { display: none; }
+.sh-pay-two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(16px * var(--s)); }
+.sh-pay-hint { margin: 0 0 calc(8px * var(--s)); font-size: calc(13px * var(--s)); line-height: 1.45; color: #9a988c; }
+.sh-view-pay .sh-bag-foot { margin-top: auto; }
+.sh-secure { margin: calc(14px * var(--s)) 0 0; text-align: center; font-size: calc(12px * var(--s)); color: #9a988c; }
+.sh-secure::before { content: "\1F512  "; }
+
+/* Button while "talking to the bank": a sweeping bar, no fades */
+.sh-pay-btn.busy { position: relative; overflow: hidden; pointer-events: none; }
+.sh-pay-btn.busy::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 3px;
+  background: var(--cream);
+  animation: sh-sweep 0.9s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes sh-sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+.sh-admin-link { margin-top: calc(18px * var(--s)); }

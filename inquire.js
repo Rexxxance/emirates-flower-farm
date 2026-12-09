@@ -108,7 +108,7 @@ form.elements["consent"].addEventListener("change", () => showError("consent", f
 const emailLooksRight = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
 form.addEventListener("submit", (e) => {
-  e.preventDefault();                   // no real sending, just the thank you screen
+  e.preventDefault();                   // we check it ourselves, then save it with store.js
   const f = form.elements;
   const isBusiness = f["who"].value === "business";
   const topic = f["topic"].value;       // "" if nothing picked
@@ -131,7 +131,22 @@ form.addEventListener("submit", (e) => {
     return;
   }
 
-  // All good: swap the form for the thank you message
+  // All good: send it to the "back end" (store.js), which saves it
+  // as one row in the inquiries table. The farm sees it in admin.html.
+  EFM.save("inquiries", {
+    name: f["name"].value.trim(),
+    who: f["who"].value,                                   // myself / business
+    company: isBusiness ? f["company"].value.trim() : "",
+    topic: topic,                                          // wholesale, event, seeds...
+    date: f["date-unsure"].checked ? "not sure" : f["date"].value,
+    budget: f["budget"].value || "",
+    email: f["email"].value.trim(),
+    phone: f["phone"].value.trim(),
+    details: f["details"].value.trim(),
+    consent: true,
+  });
+
+  // Swap the form for the thank you message
   thanks.querySelector(".iq-thanks-name").textContent = f["name"].value.trim().split(" ")[0];
   form.hidden = true;
   thanks.hidden = false;

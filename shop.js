@@ -5,7 +5,8 @@
    2. Grid + category tabs
    3. Product popup
    4. Bag (saved in this browser, so it stays when you leave the page)
-   5. Checkout + "Order placed" (front end only, nothing is sent)
+   5. Checkout details
+   6. Payment gateway (test mode) + "Order placed", saved via store.js
    Prices are placeholders.
    ========================================================== */
 
@@ -214,7 +215,7 @@ itemsBox.addEventListener("click", (e) => {
 function showView(name) {
   drawer.querySelectorAll(".sh-view").forEach((v) => v.classList.toggle("active", v.classList.contains("sh-view-" + name)));
   drawer.querySelector(".sh-bag-title").textContent =
-    name === "checkout" ? "Checkout" : name === "done" ? "Thank you" : "Your bag";
+    name === "checkout" ? "Checkout" : name === "pay" ? "Payment" : name === "done" ? "Thank you" : "Your bag";
 }
 
 function openBag() {
@@ -275,17 +276,132 @@ form.addEventListener("submit", (e) => {
   form.querySelector(".sh-error").hidden = bad.length === 0;
   if (bad.length) { bad[0].focus(); return; }
 
-  // "Place" the order: make an order number, empty the bag, show the thank you
-  const orderNo = "EFM" + Math.floor(1000 + Math.random() * 9000);
+  // Details look good: on to the payment step
+  payForm.querySelector(".sh-total-num").textContent = aed(orderTotal());
+  payForm.querySelector(".sh-split").textContent = aed(Math.ceil(orderTotal() / 4));
+  drawMethod();
+  showView("pay");
+});
+
+
+/* 6. PAYMENT GATEWAY (test mode)
+   Works like Stripe's test mode: special test card numbers decide
+   what happens, and no real money moves. A real gateway would take
+   the card details on its own secure page/frame and only tell us
+   "paid" or "declined" plus a transaction id. */
+const payForm = drawer.querySelector(".sh-view-pay");
+const payBtn = payForm.querySelector(".sh-pay-btn");
+const payError = payForm.querySelector(".sh-error");
+const orderTotal = () => subtotal() + (isDelivery() ? DELIVERY : 0);
+const method = () => payForm.elements.method.value;
+
+// Show the panel for the picked method, and the right button text
+function drawMethod() {
+  payForm.querySelectorAll(".sh-pay-panel").forEach((p) => { p.hidden = p.dataset.for !== method(); });
+  payBtn.textContent = method() === "applepay" ? "Pay with Apple Pay"
+    : method() === "tabby" ? "Pay " + aed(Math.ceil(orderTotal() / 4)) + " today"
+    : "Pay " + aed(orderTotal());
+  payError.hidden = true;
+}
+payForm.addEventListener("change", (e) => { if (e.target.name === "method") drawMethod(); });
+payForm.querySelector(".sh-back").addEventListener("click", () => showView("checkout"));
+
+// Tidy the card fields while typing: "4242424242424242" -> "4242 4242 4242 4242", "1228" -> "12 / 28"
+const card = payForm.elements.card, exp = payForm.elements.exp, cvc = payForm.elements.cvc;
+card.addEventListener("input", () => { card.value = card.value.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 "); });
+exp.addEventListener("input", () => {
+  const d = exp.value.replace(/\D/g, "").slice(0, 4);
+  exp.value = d.length > 2 ? d.slice(0, 2) + " / " + d.slice(2) : d;
+});
+cvc.addEventListener("input", () => { cvc.value = cvc.value.replace(/\D/g, "").slice(0, 4); });
+
+// The Luhn check: the maths every real card number passes (catches typos)
+function luhnOk(num) {
+  let sum = 0;
+  [...num].reverse().forEach((d, i) => {
+    let n = Number(d);
+    if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+  });
+  return num.length >= 13 && sum % 10 === 0;
+}
+function expiryOk(v) {
+  const [mm, yy] = v.split(" / ").map(Number);
+  if (!mm || mm > 12 || yy === undefined || isNaN(yy)) return false;
+  const now = new Date();
+  return yy + 2000 > now.getFullYear() || (yy + 2000 === now.getFullYear() && mm >= now.getMonth() + 1);
+}
+function fail(msg, field) {
+  payError.textContent = msg;
+  payError.hidden = false;
+  payForm.querySelectorAll(".bad").forEach((el) => el.classList.remove("bad"));
+  if (field) { field.classList.add("bad"); field.focus(); }
+}
+
+payForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  payForm.querySelectorAll(".bad").forEach((el) => el.classList.remove("bad"));
+  payError.hidden = true;
+  const num = card.value.replace(/\s/g, "");
+
+  if (method() === "card") {
+    if (!luhnOk(num)) return fail("That card number doesn't look right.", card);
+    if (!expiryOk(exp.value)) return fail("Check the expiry date.", exp);
+    if (cvc.value.length < 3) return fail("Check the CVC.", cvc);
+    if (!payForm.elements.cardname.value.trim()) return fail("Add the name on the card.", payForm.elements.cardname);
+  }
+
+  // "Talk to the bank": a short wait, like a real gateway
+  payBtn.disabled = true;
+  payBtn.classList.add("busy");
+  payBtn.textContent = method() === "applepay" ? "Confirm on your device" : "Processing";
+
+  setTimeout(() => {
+    payBtn.disabled = false;
+    payBtn.classList.remove("busy");
+    if (method() === "card" && num === "4000000000000002") {
+      drawMethod();
+      return fail("Your bank declined this card. Try another one.", card);
+    }
+    placeOrder();
+  }, method() === "applepay" ? 1800 : 1400);
+});
+
+// Paid: save the order to the "database", empty the bag, say thanks
+function placeOrder() {
+  const f = form.elements;
+  const ids = Object.keys(bag).filter(findProduct);
+  const order = EFM.save("orders", {
+    name: f.name.value.trim(),
+    email: f.email.value.trim(),
+    phone: f.phone.value.trim(),
+    fulfilment: isDelivery() ? "delivery" : "pickup",
+    address: isDelivery() ? f.address.value.trim() : "",
+    items: ids.map((id) => ({ product: findProduct(id).name, qty: bag[id], price: findProduct(id).price })),
+    subtotal: subtotal(),
+    delivery: isDelivery() ? DELIVERY : 0,
+    total: orderTotal(),
+    payment: {
+      method: method(),
+      last4: method() === "card" ? card.value.replace(/\s/g, "").slice(-4) : "",   // never the full number
+      status: "paid",
+      txn: "txn_" + Math.random().toString(36).slice(2, 12),
+    },
+    status: "paid",
+  });
+
   const firstName = f.name.value.trim().split(" ")[0];
   drawer.querySelector(".sh-done-text").textContent = isDelivery()
-    ? `Thanks ${firstName}. Order ${orderNo} is on its way, we'll call you on ${f.phone.value.trim()} before delivery.`
-    : `Thanks ${firstName}. Order ${orderNo} will be ready at the farm gate. Just give your name when you arrive.`;
+    ? `Thanks ${firstName}, payment received. Order ${order.id} is on its way, we'll call you on ${f.phone.value.trim()} before delivery.`
+    : `Thanks ${firstName}, payment received. Order ${order.id} will be ready at the farm gate. Just give your name when you arrive.`;
   bag = {};
   saveBag();
   drawBag();
   form.reset();
+  payForm.reset();
+  drawMethod();
   addressBox.hidden = true;
   showView("done");
-});
+}
+drawMethod();
 drawer.querySelector(".sh-done-close").addEventListener("click", closeBag);
